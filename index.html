@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricket Scorecard • Live Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#e8f1f8;--card:#ffffff;--card2:#f1f7fc;--pri:#0f4c75;--acc:#00a896;--gold:#f59e0b;--txt:#0f172a;--mut:#475569;--red:#e11d48;--blue:#2563eb;--org:#ea580c;--bdr:#cbd5e1}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:linear-gradient(180deg,#dbeafe 0%,#f0f9ff 45%,#e2e8f0 100%);color:var(--txt);padding-bottom:60px;min-height:100vh}
+header{background:linear-gradient(135deg,#0f4c75,#00a896);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 3px 12px rgba(15,76,117,.25)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;background:rgba(255,255,255,.18);border:2px solid #fde047;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:1.12rem;color:#fef08a;letter-spacing:.3px}
+.brand p{font-size:.72rem;color:#e0f2fe}
+#sync{color:#bbf7d0;font-weight:800}
+.hdr-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lang-tgl{display:flex;background:rgba(255,255,255,.18);border-radius:8px;padding:2px}
+.lang-tgl button{border:none;background:transparent;color:#fff;font-size:.72rem;font-weight:800;padding:4px 8px;border-radius:6px;cursor:pointer}
+.lang-tgl button.active{background:#fde047;color:#0f172a}
+.vbtn{border:none;background:rgba(255,255,255,.18);color:#fff;font-size:.72rem;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer}
+.vbtn.on{background:#16a34a;color:#fff;box-shadow:0 0 8px rgba(22,163,74,.55)}
+.wrap{max-width:960px;margin:12px auto;padding:0 10px;display:flex;flex-direction:column;gap:0}
+.card{background:var(--card);border:1px solid #d7e3ef;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(15,76,117,.08)}
+.card h2{color:var(--pri);font-size:.98rem;border-left:4px solid var(--acc);padding-left:8px;margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.hero{background:linear-gradient(135deg,#0f4c75 0%,#028090 55%,#00a896 100%);color:#fff;padding:18px 14px;border-radius:16px;text-align:center;box-shadow:0 8px 24px rgba(2,128,144,.3);margin-bottom:12px}
+.pill{display:inline-block;padding:3px 11px;border-radius:20px;font-size:.69rem;font-weight:800;margin:2px;letter-spacing:.4px}
+.live{background:#ef4444;color:#fff}.pp{background:#3b82f6;color:#fff}.fh{background:#facc15;color:#0f172a}.fin{background:#16a34a;color:#fff}.so{background:#f97316;color:#fff}.do{background:#9333ea;color:#fff}
+.bat-team{font-size:1.38rem;font-weight:900;color:#fef08a;margin-top:6px;letter-spacing:.4px;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.vs-sub{font-size:.82rem;color:#e0f2fe;margin-top:2px;font-weight:600}
+.score{font-size:3.1rem;font-weight:900;color:#fff;margin:4px 0;text-shadow:0 2px 10px rgba(0,0,0,.2)}
+.score span.wkt{color:#fde047}
+.rr{font-size:.84rem;color:#dcfce7;margin-top:4px;font-weight:700}
+.toss{font-size:.76rem;color:#e0f2fe;margin-top:3px;font-style:italic}
+.tgt{background:rgba(255,255,255,.18);border:1px solid rgba(254,240,138,.6);color:#fef08a;padding:7px 14px;border-radius:10px;display:inline-block;margin-top:8px;font-size:.88rem;font-weight:800}
+.win-banner{background:linear-gradient(135deg,#f59e0b,#facc15);color:#0f172a;padding:12px 14px;border-radius:12px;margin-top:10px;font-weight:900;font-size:1.03rem;box-shadow:0 4px 16px rgba(245,158,11,.45);animation:cheerPop 1.4s ease-in-out infinite alternate}
+@keyframes cheerPop{0%{transform:scale(1)}100%{transform:scale(1.03)}}
+.confetti{font-size:1.25rem;margin-bottom:2px;letter-spacing:4px}
+.balls{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:10px}
+.b{min-width:30px;height:30px;padding:0 6px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;background:rgba(15,23,42,.35);border:1px solid rgba(255,255,255,.35);color:#fff}
+.b.f{background:#2563eb;border-color:#93c5fd}.b.s{background:#16a34a;border-color:#86efac}.b.w{background:#e11d48;border-color:#fda4af}.b.e{background:#ea580c;border-color:#fdba74}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.mode-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.mode-btn{padding:8px 4px;border:1px solid var(--bdr);border-radius:8px;background:var(--card2);color:var(--pri);font-weight:800;font-size:.74rem;cursor:pointer}
+.mode-btn.active{background:var(--org);color:#fff;border-color:var(--org);box-shadow:0 2px 8px rgba(234,88,12,.35)}
+#modeHint{font-size:.76rem;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;padding:6px 10px;border-radius:8px;margin-top:8px;text-align:center;font-weight:700}
+.dbar{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.dbtn{padding:5px 9px;border:1px solid var(--bdr);border-radius:16px;background:#f8fafc;color:var(--mut);font-size:.7rem;font-weight:700;cursor:pointer}
+.dbtn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.zbtn.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.sbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.btn{padding:11px 8px;border:none;border-radius:9px;font-weight:800;cursor:pointer;font-size:.86rem;transition:.15s}
+.btn:active{transform:scale(.96)}
+.bp{background:var(--pri);color:#fff}.ba{background:var(--gold);color:#0f172a}.bg{background:#16a34a;color:#fff}.br{background:var(--red);color:#fff}.bd{background:#475569;color:#fff}.bo{background:var(--org);color:#fff}.sm{padding:6px 10px;font-size:.75rem}
+input,select{width:100%;padding:8px;border:1px solid var(--bdr);background:#f8fafc;color:var(--txt);border-radius:8px;font-size:.86rem;margin:2px 0 8px}
+label{font-size:.72rem;font-weight:700;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.chip{padding:5px 11px;border-radius:20px;border:1px solid var(--bdr);background:var(--card2);color:var(--pri);font-size:.74rem;font-weight:700;cursor:pointer}
+.chip.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.part-bar{background:#f0f9ff;border:1px solid #bae6fd;color:var(--pri);padding:6px 10px;border-radius:8px;font-size:.78rem;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.mbadge{display:inline-block;padding:1px 5px;border-radius:6px;font-size:.66rem;font-weight:800;margin-left:4px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.comm-box{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.comm-item{display:flex;gap:8px;align-items:flex-start;background:var(--card2);border:1px solid #e2e8f0;padding:8px 10px;border-radius:10px;font-size:.81rem;line-height:1.38}
+.comm-ov{font-weight:900;color:var(--pri);min-width:34px;font-size:.76rem;padding-top:2px}
+.comm-badge{min-width:30px;height:22px;padding:0 6px;border-radius:12px;background:#475569;color:#fff;font-size:.69rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.comm-badge.f{background:#2563eb}.comm-badge.s{background:#16a34a}.comm-badge.w{background:#e11d48}.comm-badge.e{background:#ea580c}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.81rem}
+th,td{padding:8px 5px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#f0f9ff;color:var(--pri);font-weight:800}
+.exrow{background:#ecfdf5;color:#065f46;font-size:.78rem}
+.fowbox{font-size:.78rem;color:var(--mut);margin-top:8px;line-height:1.5}
+.hrow{cursor:pointer}.hrow:hover{background:#f0f9ff}
+.hide{display:none!important}
+.mbg{position:fixed;inset:0;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;z-index:999;padding:12px}
+.mbox{background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:16px;width:100%;max-width:500px;max-height:86vh;overflow-y:auto;color:var(--txt)}
+/* Default Public Order vs Admin Focus Order */
+#heroCard{order:1}
+#commCard{order:2}
+#batCard{order:3}
+#bowlCard{order:4}
+#admBox{order:5}
+#inn1Card{order:6}
+#histCard{order:7}
+body.is-admin #batCard{order:2}
+body.is-admin #bowlCard{order:3}
+body.is-admin #admBox{order:4}
+body.is-admin #commCard{order:5}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Cricket Scorecard</h1>
+      <p>Live Pro Scoring • <span id="sync">Connecting...</span></p>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <button class="vbtn" id="voiceBtn" onclick="toggleVoice()" title="Live Voice Commentary">🔇 Voice</button>
+    <div class="lang-tgl" title="Commentary Language">
+      <button id="langEN" class="active" onclick="setLang('en')">EN</button>
+      <button id="langHI" onclick="setLang('hi')">HI</button>
+    </div>
+    <button class="btn ba sm" id="inBtn" onclick="$('lMod').classList.remove('hide')">Admin Login</button>
+    <button class="btn br sm hide" id="outBtn" onclick="logout()">Logout</button>
+  </div>
+</header>
+<div class="wrap">
+  <div id="heroCard" class="hero">
+    <div>
+      <span class="pill live" id="stPill">● LIVE</span>
+      <span class="pill pp hide" id="ppPill">POWERPLAY</span>
+      <span class="pill do hide" id="doPill">🔥 DEATH OVERS</span>
+      <span class="pill fh hide" id="fhPill">⚡ FREE HIT</span>
+      <span class="pill so hide" id="soPill">🔥 SUPER OVER</span>
+      <span class="pill fin hide" id="finPill">MATCH FINISHED</span>
+    </div>
+    <p id="mNoTxt" style="font-size:.78rem;color:#e0f2fe;margin-top:5px;font-weight:700">Match #1</p>
+    <div id="batTeamBig" class="bat-team">TEAM A BATTING</div>
+    <p id="mTitle" class="vs-sub">Team A vs Team B</p>
+    <div class="score"><span id="rRun">0</span><span class="wkt">/<span id="rWkt">0</span></span></div>
+    <p style="font-size:.88rem;color:#e0f2fe">Overs: <b id="rOv" style="color:#fff">0.0</b> / <span id="rTOv">10</span> • <span id="rInn">1st</span> Innings</p>
+    <p class="rr" id="rrTxt">CRR: 0.00</p>
+    <p id="tossTxt" class="toss hide"></p>
+    <div class="tgt hide" id="tgtBox"></div>
+    <div id="winBox" class="win-banner hide">
+      <div class="confetti">🎉 🎊 🏆 🎊 🎉</div>
+      <div id="winText"></div>
+    </div>
+    <div id="soBtnWrap" class="hide" style="margin-top:8px">
+      <button class="btn ba sm" id="soBtn" onclick="startSuperOver()">🔥 Start Super Over (1 Over)</button>
+    </div>
+    <p style="font-size:.82rem;color:#fef08a;margin-top:9px;font-weight:700" id="creaseTxt">🏏 ★ - | -  •  ⚾ -</p>
+    <div class="balls" id="bHist"></div>
+  </div>
+
+  <div id="admBox" class="card hide" style="border:2px solid var(--acc)">
+    <h2>
+      <span>🎯 Admin Live Controller</span>
+      <span style="display:flex;gap:5px;flex-wrap:wrap">
+        <button class="btn bd sm hide" id="tglSetupBtn" onclick="toggleManualSetup()">Edit Setup</button>
+        <button class="btn br sm" onclick="resetAll()">New / Reset</button>
+      </span>
+    </h2>
+
+    <div id="rstWrap" class="hide" style="margin-bottom:8px">
+      <button class="btn bo" style="width:100%" onclick="undoReset()">↩ Restore Previous Match (Undo Reset)</button>
+    </div>
+
+    <div id="setupSec">
+      <div class="grid">
+        <div><label>Tournament Name</label><input id="eTourn" placeholder="e.g. GPL Season 3"></div>
+        <div><label>Match No</label><input id="eNo" value="1"></div>
+        <div><label>Batting Team</label><input id="eBat" placeholder="Team A"></div>
+        <div><label>Bowling Team</label><input id="eBowl" placeholder="Team B"></div>
+        <div><label>Total Overs</label><input type="number" id="eOv" value="10"></div>
+        <div><label>Powerplay Overs</label><input type="number" id="ePP" value="3"></div>
+        <div><label>Toss Details</label><input id="eToss" placeholder="e.g. A won toss, bat"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn bp sm" onclick="saveSetup()">Save Setup</button>
+        <button class="btn ba sm" onclick="start2nd()">2nd Innings</button>
+        <button class="btn bg sm" onclick="markFinal()">Mark Final</button>
+        <button class="btn bo sm" onclick="saveHistory()">Save History</button>
+      </div>
+    </div>
+
+    <div id="creaseSec">
+      <div class="grid">
+        <div><label>Striker (★)</label><input id="eStr" placeholder="Batter 1"></div>
+        <div><label>Non-Striker</label><input id="eNStr" placeholder="Batter 2"></div>
+        <div><label>Bowler</label><input id="eBwl" placeholder="Bowler 1"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn bd sm" onclick="setCrease()">Set Striker / Bowler</button>
+      </div>
+    </div>
+
+    <div id="liveSec">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+        <button class="btn bp sm" onclick="retireHurt()">Retired Hurt</button>
+        <button class="btn bd sm" onclick="openBowlerModal('Change Bowler')">Change Bowler</button>
+      </div>
+      <div class="mode-bar">
+        <button class="mode-btn active" id="mNORM" onclick="setMode('NORM')">NORMAL</button>
+        <button class="mode-btn" id="mWD" onclick="setMode('WD')">WIDE (+1)</button>
+        <button class="mode-btn" id="mNB" onclick="setMode('NB')">NB (+1+FH)</button>
+        <button class="mode-btn" id="mLB" onclick="setMode('LB')">LEG BYE</button>
+        <button class="mode-btn" id="mB" onclick="setMode('B')">BYE</button>
+      </div>
+      <div id="modeHint" class="hide"></div>
+
+      <label style="display:block;margin-top:8px">Delivery Type:</label>
+      <div class="dbar" id="delivBar"></div>
+
+      <label style="display:block;margin-top:7px">Shot / Fielding Area:</label>
+      <div class="dbar" id="zoneBar"></div>
+
+      <input id="eCommNote" placeholder="Optional custom commentary note (e.g. Drop catch!)" style="margin-top:7px;margin-bottom:2px">
+
+      <div class="sbtns">
+        <button class="btn bp" onclick="playRun(0)">0</button>
+        <button class="btn bp" onclick="playRun(1)">1</button>
+        <button class="btn bp" onclick="playRun(2)">2</button>
+        <button class="btn bp" onclick="playRun(3)">3</button>
+        <button class="btn ba" onclick="playRun(4)">4</button>
+        <button class="btn bg" onclick="playRun(6)">6</button>
+        <button class="btn br" onclick="openW()">WICKET</button>
+        <button class="btn bd" onclick="swap()">⇄ Swap</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+        <button class="btn bd" onclick="undo()">↩ UNDO (Silent)</button>
+        <button class="btn bo" onclick="speakCorrection()">🔄 Sorry + Re-speak</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="commCard" class="card">
+    <h2><span>🎙️ Live Commentary</span><small style="color:var(--mut);font-weight:600" id="commLangLbl">(English)</small></h2>
+    <div class="comm-box" id="commFeed"><p style="font-size:.8rem;color:var(--mut)">Commentary will appear here ball by ball...</p></div>
+  </div>
+
+  <div id="batCard" class="card">
+    <h2>🏏 Batting Scorecard</h2>
+    <div id="partBar" class="part-bar hide"></div>
+    <div class="tw"><table id="batT"></table></div>
+    <div id="fowTxt" class="fowbox hide"></div>
+  </div>
+  <div id="bowlCard" class="card">
+    <h2>⚾ Bowling Scorecard</h2>
+    <div class="tw"><table id="bowlT"></table></div>
+  </div>
+  <div class="card hide" id="inn1Card">
+    <h2>📋 Previous Innings Summary <small style="color:var(--mut);font-weight:400" id="inn1Sub"></small></h2>
+    <div class="tw"><table id="inn1Bat"></table></div>
+    <div class="tw" style="margin-top:8px"><table id="inn1Bowl"></table></div>
+    <div id="inn1Fow" class="fowbox"></div>
+  </div>
+  <div id="histCard" class="card">
+    <h2>🏆 Completed Matches Archive <small style="color:var(--mut);font-weight:400" id="histCount"></small></h2>
+    <button class="btn bp sm" id="impBtn" style="margin-bottom:8px" onclick="importJSON()">📥 Import JSON Match</button>
+    <input id="hSearch" placeholder="🔍 Search tournament, team, player or match # (even 1 letter)..." oninput="drawHist()">
+    <div class="chips" id="hChips"></div>
+    <div class="tw"><table id="histT"></table></div>
+  </div>
+</div>
+<!-- Admin Login Modal -->
+<div id="lMod" class="mbg hide">
+  <div class="mbox" style="max-width:350px">
+    <h3 style="color:var(--pri);margin-bottom:8px">Admin Login</h3>
+    <input id="lM" placeholder="Mobile Number">
+    <input id="lP" type="password" placeholder="Password">
+    <div style="display:flex;gap:8px">
+      <button class="btn bg" onclick="doLogin()">Login</button>
+      <button class="btn bd" onclick="$('lMod').classList.add('hide')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bowler Over-End Modal -->
+<div id="bMod" class="mbg hide">
+  <div class="mbox" style="max-width:380px">
+    <h3 style="color:var(--pri);margin-bottom:6px" id="bmTitle">Over Complete!</h3>
+    <p id="bmInfo" style="font-size:.86rem;font-weight:800;color:var(--acc);background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 10px;border-radius:8px;margin-bottom:8px"></p>
+    <label>Quick Select Previous Bowler:</label>
+    <div class="chips" id="bmChips"></div>
+    <label>Or Enter Next Bowler Name:</label>
+    <input id="bmInput" placeholder="Bowler name">
+    <div style="display:flex;gap:8px">
+      <button class="btn bg" onclick="confirmBowler()">Set Bowler</button>
+      <button class="btn bd" onclick="$('bMod').classList.add('hide')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wicket Modal -->
+<div id="wMod" class="mbg hide">
+  <div class="mbox" style="max-width:360px">
+    <h3 style="color:var(--red);margin-bottom:8px">Wicket Details</h3>
+    <label>Out Type</label>
+    <select id="wType"><option>Bowled</option><option>Caught</option><option>Stumping</option><option>Run Out</option><option>Hit Wicket</option></select>
+    <label>Who got Out?</label>
+    <select id="wWho">
+      <option value="striker">Striker (On Strike)</option>
+      <option value="nonStriker">Non-Striker</option>
+    </select>
+    <label>Runs Completed Before Out (for Run Out)</label>
+    <select id="wRuns">
+      <option value="0">0 Runs</option>
+      <option value="1">1 Run</option>
+      <option value="2">2 Runs</option>
+      <option value="3">3 Runs</option>
+    </select>
+    <label>Fielding Position / Area (optional)</label>
+    <select id="wZone">
+      <option value="">Any / Not specified</option>
+      <option>Deep Square Leg</option><option>Square Leg</option><option>Mid-Wicket</option>
+      <option>Deep Mid-Wicket</option><option>Long-On</option><option>Long-Off</option>
+      <option>Cover</option><option>Extra Cover</option><option>Point</option>
+      <option>Third Man</option><option>Fine Leg</option><option>Mid-Off</option>
+      <option>Mid-On</option><option>Slip</option><option>Wicket Keeper</option>
+    </select>
+    <label>Helper / Fielder / Keeper (optional)</label>
+    <input id="wHelp" placeholder="e.g. Rahul">
+    <label>New Batsman Name</label>
+    <input id="wNew" placeholder="Next batsman name">
+    <div style="display:flex;gap:8px">
+      <button class="btn br" onclick="confirmW()">Confirm Out</button>
+      <button class="btn bd" onclick="$('wMod').classList.add('hide')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- History Detail Modal -->
+<div id="hMod" class="mbg hide">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="color:var(--pri)" id="hmTitle">Match Scorecard</h3>
+      <button class="btn br sm" onclick="$('hMod').classList.add('hide')">Close</button>
+    </div>
+    <p id="hmSub" style="font-size:.82rem;color:var(--mut);margin-bottom:4px"></p>
+    <p id="hmPotm" style="font-size:.8rem;color:var(--org);margin-bottom:8px;font-weight:700"></p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button class="btn bg sm" onclick="copyWA()">💬 WhatsApp Summary</button>
+      <button class="btn bp sm" onclick="copyLink()">🔗 Copy Match Link</button>
+      <button class="btn ba sm" onclick="copyJSON()">📋 Copy JSON</button>
+      <button class="btn bd sm" id="hmCommBtn" onclick="toggleHistComm()">🎙️ Show Commentary</button>
+    </div>
+    <div id="hmBody"></div>
+    <div id="hmCommBox" class="comm-box hide" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SB_URL='https://nyvbtggqoousimepcwwy.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im55dmJ0Z2dxb291c2ltZXBjd3d5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4NTQxMjIsImV4cCI6MjExMzQzMDEyMn0.VyH2VKCR1BN-7BtutA28eTQLUuDg6xGedXaGeYHkXsk';
+let sb=null;try{if(window.supabase&&window.supabase.createClient)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+
+let isAdmin=localStorage.getItem('gpl_adm')==='1';
+let H=JSON.parse(localStorage.getItem('gpl_hist')||'[]');
+let cLang=localStorage.getItem('gpl_lang')||'en';
+let voiceOn=localStorage.getItem('gpl_voice')==='1';
+let lastSpokenCount=-1;
+let pendingSorry=false;
+let mode='NORM',deliv='Normal',zone='Any',hChip='ALL',activeHist=null,urlOpened=false,showSetupManual=false;
+const lastPick={};
+const DELIVS=['Normal','Yorker','Good Length','Full Length','Short Ball','Bouncer','Slower','Full Toss','Spin/Turn'];
+const ZONES=['Any','Cover','Mid-Off','Mid-On','Mid-Wicket','Square Leg','Fine Leg','Point','Third Man','Long-Off','Long-On','Straight'];
+
+const blankState=()=>({tournament:'',matchNo:'1',baseMatchNo:'1',batTeam:'Team A',bowlTeam:'Team B',toss:'',innings:1,target:0,isFinal:false,isTied:false,soCount:0,winnerMsg:'',striker:'Batter 1',nonStriker:'Batter 2',bowler:'Bowler 1',batters:{},batOrder:[],bowlers:{},extras:{wd:0,nb:0,lb:0,b:0},fow:[],overRuns:0,lastOverRuns:0,streakW:0,streak6:0,over6:0,partR:0,partB:0,firstInn:null,mainMatch:null,soHistory:[],comm:[],undo:[]});
+let S=JSON.parse(localStorage.getItem('gpl_live_s')||'null')||{id:1,match_title:'Team A vs Team B',runs:0,wickets:0,balls:0,total_overs:10,powerplay_overs:3,is_free_hit:false,history:[],state:blankState()};
+
+const cp=o=>JSON.parse(JSON.stringify(o));
+function pickNoRepeat(key,arr){
+  if(!arr.length)return '';
+  if(arr.length===1)return arr[0];
+  let idx;
+  do{idx=Math.floor(Math.random()*arr.length)}while(idx===lastPick[key]);
+  lastPick[key]=idx;
+  return arr[idx];
+}
+/* Built-in Audio Chimes (Web Audio API) + Voice Commentary */
+let audioCtx=null;
+function playSFX(type){
+  if(!voiceOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const notes=type==='HT'?[523,659,784,1046,784,1046]:type==='6'?[523,659,784,1046]:type==='4'?[440,554,659]:type==='W'?[392,311,261]:[];
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type=type==='W'?'sawtooth':'triangle';
+      o.frequency.setValueAtTime(f,audioCtx.currentTime+i*0.09);
+      g.gain.setValueAtTime(0.08,audioCtx.currentTime+i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+i*0.09+0.25);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime+i*0.09);o.stop(audioCtx.currentTime+i*0.09+0.26);
+    });
+  }catch(e){}
+}
+function speak(txt){
+  if(!voiceOn||!('speechSynthesis' in window)||!txt)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt.replace(/[\[\]🎉🎊🏆🔥⭐💯🎯⚡]/g,' '));
+    u.lang=cLang==='hi'?'hi-IN':'en-IN';
+    u.rate=1.03;u.pitch=1.0;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speakCorrection(){
+  const raw=S.state?.comm||[];
+  const ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
+  const x=S.state||blankState();
+  const latestTxt=raw.length?(cLang==='hi'?raw[raw.length-1].hi:raw[raw.length-1].en):'';
+  const msgEN=`Sorry for the confusion! Corrected update: Score is ${S.runs} for ${S.wickets} after ${ov} overs. ${latestTxt}`;
+  const msgHI=`Maaf kijiye, galti se purana update chala gaya tha! Sahi score hai ${S.runs} run, ${S.wickets} wicket, ${ov} overs ke baad. ${latestTxt}`;
+  addAlert('FIX',msgEN,msgHI);
+  pendingSorry=true;
+  push();
+}
+function toggleVoice(){
+  voiceOn=!voiceOn;localStorage.setItem('gpl_voice',voiceOn?'1':'0');
+  updateVoiceBtn();
+  if(voiceOn)speak(cLang==='hi'?'Voice commentary chalu ho gayi hai':'Voice commentary is now on');
+  else if('speechSynthesis' in window)speechSynthesis.cancel();
+}
+function updateVoiceBtn(){
+  const b=$('voiceBtn');if(!b)return;
+  b.textContent=voiceOn?'🔊 Voice ON':'🔇 Voice';
+  b.classList.toggle('on',voiceOn);
+}
+
+const packInn=(team,runs,wickets,balls,x)=>({team,runs,wickets,overs:`${Math.floor(balls/6)}.${balls%6}`,batters:cp(x.batters||{}),batOrder:cp(x.batOrder||Object.keys(x.batters||{})),bowlers:cp(x.bowlers||{}),extras:cp(x.extras||{wd:0,nb:0,lb:0,b:0}),fow:cp(x.fow||[]),history:cp(S.history||[])});
+
+function clearResetBak(){localStorage.removeItem('gpl_reset_backup');$('rstWrap')?.classList.add('hide')}
+function undoReset(){
+  const raw=localStorage.getItem('gpl_reset_backup');if(!raw)return;
+  S=JSON.parse(raw);clearResetBak();setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+function toggleManualSetup(){showSetupManual=!showSetupManual;drawAdminMode()}
+
+function setLang(l){
+  cLang=l;localStorage.setItem('gpl_lang',l);
+  $('langEN').classList.toggle('active',l==='en');$('langHI').classList.toggle('active',l==='hi');
+  $('commLangLbl').textContent=l==='en'?'(English)':'(Hindi)';
+  drawComm();
+}
+function setDeliv(d){
+  deliv=d;
+  $('delivBar').innerHTML=DELIVS.map(k=>`<button class="dbtn ${deliv===k?'active':''}" onclick="setDeliv('${k}')">${k}</button>`).join('');
+}
+function setZone(z){
+  zone=z;
+  $('zoneBar').innerHTML=ZONES.map(k=>`<button class="dbtn zbtn ${zone===k?'active':''}" onclick="setZone('${k}')">${k}</button>`).join('');
+}
+function setMode(m){
+  mode=m;['NORM','WD','NB','LB','B'].forEach(k=>$('m'+k).classList.toggle('active',k===m));
+  const hints={WD:'WIDE: Tap 0/1/2/3/4 (1 + runs, Re-ball, No batter ball count)',NB:'NO BALL: Tap 0/1/2/3/4/6 (1 + runs, Re-ball, Free Hit ON)',LB:'LEG BYE: Tap 0/1/2/3/4 (1 Ball counted, Team & Extras only)',B:'BYE: Tap 0/1/2/3/4 (1 Ball counted, Team & Extras only)'};
+  if(m==='NORM')$('modeHint').classList.add('hide');else{$('modeHint').textContent=hints[m];$('modeHint').classList.remove('hide')}
+}
+
+/* 15-20 Quotes Libraries for Milestones & Hat-Tricks */
+function q50(bat,b){
+  return {
+    en:pickNoRepeat('q50E',[
+      `HALF-CENTURY! Take a bow, ${bat}! 50 runs in ${b} balls!`,
+      `What a knock by ${bat}! Raises the bat for a brilliant 50!`,
+      `CLASS APART! ${bat} brings up a sensational half-century in ${b} deliveries!`,
+      `Fifty up for ${bat}! The crowd is on its feet applauding!`,
+      `Composure and power! ${bat} reaches 50 with sheer brilliance!`,
+      `A captain's kind of innings! Superb 50 from ${bat} off ${b} balls!`,
+      `Pure gold! ${bat} cruises to a sparkling half-century!`,
+      `Milestone alert! ${bat} crosses 50 and looks hungry for more!`,
+      `Unstoppable today! ${bat} notches a well-deserved 50!`,
+      `Smart, fearless batting! ${bat} enters the fifties club in style!`,
+      `Applause all around! ${bat} delivers a match-defining 50!`,
+      `Standing ovation for ${bat}! Fifty runs off just ${b} balls!`,
+      `Pressure? What pressure! ${bat} cruises to a classy half-century!`,
+      `Remember the name — ${bat}! Brilliant 50 on the board!`,
+      `Textbook and ruthless! ${bat} hammers a glorious half-century!`
+    ]),
+    hi:pickNoRepeat('q50H',[
+      `ARDH-SHATAK! Kya baat hai ${bat}! ${b} balls mein 50 runs!`,
+      `Shaandaar paari ${bat} ki! Bat utha kar 50 ka jashn manate hue!`,
+      `Jordaar taaliyan! ${bat} ne ${b} balls mein zabardast half-century poori ki!`,
+      `Kamaal ki batting! ${bat} ke khaate mein keemti 50 runs!`,
+      `Maidaan mein sirf ${bat} ka jalwa! 50 runs complete!`,
+      `Dhairya aur taakat ka behtareen sangam! Well played ${bat} — 50!`,
+      `Aag laga di ${bat} ne! ${b} balls mein toofani ardh-shatak!`,
+      `Bada match, bade player! ${bat} ka solid fifty!`,
+      `Bowlers ke paas koi jawaab nahi — ${bat} 50 par pahunch gaye!`,
+      `Khoobsurat batting! ${bat} ne team ko majboot sthiti mein pahunchaya — 50!`,
+      `Darshak jhoom uthe! ${bat} ke 50 runs poore!`,
+      `Sateek shots aur badiya timing! Salute to ${bat} for 50!`,
+      `Abhi to shuruat hai! ${bat} ne ${b} balls mein fifty jad di!`,
+      `Ek aur milestone ${bat} ke naam — shaandaar 50 runs!`,
+      `Champion jaisi paari! ${bat} ka zabardast ardh-shatak!`
+    ])
+  };
+}
+function q100(bat,b){
+  return {
+    en:pickNoRepeat('q100E',[
+      `CENTURY! Take a bow, ${bat}! 100 runs in ${b} balls!`,
+      `HALL OF FAME KNOCK! ${bat} slams a breathtaking hundred!`,
+      `One hundred runs of pure magic from ${bat}! Unbelievable!`,
+      `A roaring standing ovation for ${bat} — magnificent 100!`,
+      `History written today by ${bat}! Sensational century in ${b} balls!`,
+      `Absolute domination! ${bat} marches to a glorious ton!`,
+      `Bowlers exhausted, crowd ecstatic! ${bat} scores 100!`,
+      `Pure perfection! ${bat} brings up a memorable century!`,
+      `What a superstar! ${bat} reaches triple figures in style!`,
+      `Frames on the wall material! ${bat} celebrates a stunning 100!`,
+      `Fearless, tireless, brilliant! 100 runs for ${bat}!`,
+      `Take a picture of that scoreboard! ${bat} hits a classic hundred!`,
+      `Monumental effort by ${bat}! A century for the ages!`,
+      `Crown the king! ${bat} blasts 100 off ${b} balls!`,
+      `Unforgettable innings! ${bat} stands tall with a grand century!`
+    ]),
+    hi:pickNoRepeat('q100H',[
+      `SHATAK! Salaam hai ${bat} ko! ${b} balls mein 100 runs!`,
+      `Itihaas rach diya ${bat} ne! Laajawaab century!`,
+      `Aankhon par yakeen nahi! ${bat} ka toofani shatak!`,
+      `Poore maidaan mein sirf ${bat} ka naam goonj raha hai — 100!`,
+      `Kamaal ki paari! ${bat} ne ${b} balls mein century poori ki!`,
+      `Badshah ban gaye ${bat}! Shaandaar 100 runs!`,
+      `Bowlers thak gaye par ${bat} nahi ruke — 100 complete!`,
+      `Yaadgar shatak ${bat} ke bat se! Darshak khade hokar taaliyan bajate hue!`,
+      `Double dhamaka nahi, poora shatak! Well played ${bat}!`,
+      `Pure class aur zabardast power — ${bat} ka 100!`,
+      `Aaj ka din hamesha ${bat} ke naam yaad rakha jayega — 100!`,
+      `Kya shaandaar khel dikhaya ${bat} ne! Triple figure complete!`,
+      `Har taraf sirf jashn! ${bat} ka iconic century!`,
+      `Ek masterpiece innings ${bat} ke dwara — 100 runs!`,
+      `Champion knocking! ${bat} ne century jad di!`
+    ])
+  };
+}
+function q6x3(bat){
+  return {
+    en:pickNoRepeat('q6x3E',[
+      `HAT-TRICK OF SIXES! ${bat} is tearing the stadium apart!`,
+      `SIX, SIX, SIX! Pure carnage from ${bat}!`,
+      `Call the fire brigade! ${bat} hits three massive maximums in a row!`,
+      `UNBELIEVABLE! ${bat} clears the rope three times consecutively!`,
+      `Absolute madness! ${bat} launches a hat-trick of sixes!`,
+      `Stop everything and applaud ${bat}! Three sixes in three balls!`,
+      `The ball is crying! ${bat} smashes 6, 6, 6!`,
+      `Video game mode activated by ${bat}! Hat-trick of sixes!`,
+      `Total destruction! ${bat} sends three deliveries into orbit!`,
+      `Crowd losing their minds! Hat-trick of sixes by ${bat}!`,
+      `Pure monster power from ${bat}! Three straight sixes!`,
+      `Nightmare for the bowler! ${bat} blasts 6-6-6!`,
+      `Fireworks in the middle! ${bat} completes a hat-trick of sixes!`,
+      `That's 18 runs in 3 balls! Take a bow, ${bat}!`,
+      `Unstoppable fury! ${bat} hammers a glorious hat-trick of maximums!`
+    ]),
+    hi:pickNoRepeat('q6x3H',[
+      `CHHAKKON KI HAT-TRICK! ${bat} ne maidaan mein aag laga di!`,
+      `6, 6, 6! ${bat} ne bowlers ki dhajjiyan uda di!`,
+      `Koi roko ${bat} ko! Lagatar teen gagan-chumbi chhakke!`,
+      `Adbhut! ${bat} ne lagatar teen balls ko boundary ke bahar bheja!`,
+      `18 runs sirf 3 balls mein! Kya zabardast hitting hai ${bat} ki!`,
+      `Darshak deewane ho gaye! ${bat} ki chhakkon ki hat-trick!`,
+      `Ball kho gayi hai! ${bat} ne 6, 6, 6 ka dhamaka kar diya!`,
+      `Video game jaisi batting! ${bat} rukne ka naam nahi le rahe!`,
+      `Tufaan aa gaya hai ${bat} ke naam ka! Three sixes in a row!`,
+      `Bowler ke pasine chhoot gaye! ${bat} ka hat-trick six!`,
+      `Pure power hitting! ${bat} ne teen lagatar chhakke jad diye!`,
+      `Aaj ${bat} alag hi level par khel rahe hain! Hat-trick of sixes!`,
+      `Kya shaandaar nazaara hai! ${bat} ka six-six-six!`,
+      `Itni khaufnaak hitting kam hi dekhi jaati hai! Well hit ${bat}!`,
+      `Stadium goonj utha! ${bat} ne chhakkon ki hat-trick poori ki!`
+    ])
+  };
+}
+function qW3(bwl){
+  return {
+    en:pickNoRepeat('qW3E',[
+      `HAT-TRICK! ${bwl} takes three wickets in three balls! Pure magic!`,
+      `STOP THE PRESSES! ${bwl} is on cloud nine with a sensational hat-trick!`,
+      `W, W, W! ${bwl} demolishes the batting lineup!`,
+      `INCREDIBLE! A hat-trick for ${bwl}! History made!`,
+      `Bowler's dream come true! ${bwl} claims three in a row!`,
+      `Absolute scenes! Team mobs ${bwl} after a brilliant hat-trick!`,
+      `Unplayable spell! ${bwl} rips through them for a hat-trick!`,
+      `Three balls, three victims! Take a bow, ${bwl}!`,
+      `Hat-trick hero ${bwl}! What an unforgettable over!`,
+      `Pure lethal bowling from ${bwl}! That is a stunning hat-trick!`,
+      `Match turned upside down by ${bwl}! Hat-trick completed!`,
+      `Golden arm! ${bwl} strikes thrice in three deliveries!`,
+      `Crowd stunned in awe! ${bwl} celebrates a legendary hat-trick!`,
+      `Textbook brilliance! ${bwl} bags a dream hat-trick!`,
+      `Remember this moment — ${bwl} just bowled a hat-trick!`
+    ]),
+    hi:pickNoRepeat('qW3H',[
+      `HAT-TRICK! ${bwl} ne lagatar teen wickets le kar itihaas rach diya!`,
+      `W, W, W! ${bwl} ne batting order ko bikher kar rakh diya!`,
+      `Jaadui bowling! ${bwl} ke naam shaandaar hat-trick!`,
+      `Poori team ${bwl} ko gale laga rahi hai — kamaal ki hat-trick!`,
+      `3 balls, 3 wickets! Salaam hai ${bwl} ko!`,
+      `Match ka rukh palat diya ${bwl} ne! Zabardast hat-trick!`,
+      `Koi jawaab nahi ${bwl} ki aag ugalti balls ka — HAT-TRICK!`,
+      `Hat-trick hero ${bwl}! Darshak khade hokar taaliyan baja rahe hain!`,
+      `Aisa nazaara roz nahi milta! ${bwl} ki golden hat-trick!`,
+      `Ek hi pal mein match badal gaya! Shabaash ${bwl}!`,
+      `Har taraf sirf ${bwl} ki charcha — lagatar 3 wickets!`,
+      `Killer spell! ${bwl} ne hat-trick poori karke dhamaka kar diya!`,
+      `Unbelievable bowling performance by ${bwl}! Hat-trick!`,
+      `Ye over hamesha yaad rakha jayega! ${bwl} ki legendary hat-trick!`,
+      `Boom boom ${bwl}! Lagatar teen batsmen pavillion wapas!`
+    ])
+  };
+}
+function genComm(ev,rn,bat,bwl,tp,hlp,fh,wZone){
+  const d=deliv==='Normal'?'':deliv;
+  const z=zone==='Any'?'':zone;
+  const zEn=z?` towards ${z}`:'';
+  const zThrough=z?` through ${z}`:'';
+  const zOver=z?` over ${z}`:'';
+  const zHi=z?` ${z} ki taraf`:'';
+  const note=($('eCommNote')?.value||'').trim();
+
+  const sixEN=[
+    `MASSIVE SIX! ${bat} launches ${bwl}${zOver} into the stands!`,
+    `BANG! Clean strike by ${bat}, soaring${zOver} for 6!`,
+    `Out of the park! ${bat} gets maximum off ${bwl}${zOver}!`,
+    `BOOM! ${bat} sends it flying${zOver}! Six runs!`,
+    `What a shot! ${bat} connects sweetly${zOver} for a towering SIX!`,
+    `Into the crowd${zOver}! ${bat} dominates ${bwl} with a huge six!`,
+    `Effortless power from ${bat}! All the way${zOver} for 6!`,
+    `High and handsome${zOver}! ${bat} clears the boundary with ease!`,
+    `MONSTER HIT! ${bat} punishes ${bwl} for a maximum${zOver}!`,
+    `Fabulous shot${zOver}! Brilliant SIX by ${bat}!`,
+    `Sweet timing! ${bat} picks it up${zOver} and sends it miles!`,
+    `Standing tall, ${bat} muscles ${bwl}${zOver} for 6!`,
+    `Right out of the middle! Huge SIX${zOver} from ${bat}!`,
+    `Crowd goes wild! ${bat} smashes it deep${zOver} for maximum!`,
+    `Clinical power! ${bat} launches a rocket${zOver} — SIX!`
+  ];
+  const sixHI=[
+    `ZABARDAST CHHAKKA! ${bat} ne ${bwl} ko${zHi} crowd mein bhej diya!`,
+    `BOOM! ${bat} ka lamba shot,${zHi} seedha boundary paar — 6 runs!`,
+    `Out of the park! ${bat} ne badiya connect kiya${zHi}, 6!`,
+    `Shaandaar six! ${bat} ne ${bwl} par poora hamla bol diya!`,
+    `Gajab ki taakat! ${bat} ke bat se nikla bada chhakka${zHi}!`,
+    `Ball seedha hawa mein aur${zHi} boundary ke bahar — Six by ${bat}!`,
+    `Kya shot maara hai ${bat} ne${zHi}! Seedha 6 runs!`,
+    `Aasman chhoota hua six! ${bat} ne dhamaka kar diya!`,
+    `Bina kisi dikkat ke ${bat} ne${zHi} 6 runs loot liye!`,
+    `Maidaan ke bahar! ${bat} ka solid SIX!`,
+    `Pure timing! ${bat} ne aaraam se ball ko${zHi} paar pahuncha diya!`,
+    `Darshak jhoom uthe! ${bat} ka zabardast chhakka${zHi}!`,
+    `Utha kar maara${zHi} aur poora 6 runs ${bat} ke khaate mein!`,
+    `Aisa lamba six bahut kam dekhne ko milta hai! Well hit ${bat}!`,
+    `Middle of the bat! ${bat} ne ${bwl} ki line bigad di — 6!`
+  ];
+  const fourEN=[
+    `FOUR! ${bat} drives it beautifully${zThrough}!`,
+    `Cracking shot! Ball races${zThrough} to the boundary for 4!`,
+    `Classic stroke from ${bat}, straight to the fence${zEn}!`,
+    `Well placed${zThrough}! ${bat} picks up a crisp boundary!`,
+    `Pierces the infield${zThrough}! Brilliant four by ${bat}!`,
+    `Pure elegance from ${bat}! Four runs${zThrough}!`,
+    `Smart batting by ${bat}, finds the gap${zEn} for 4!`,
+    `Lightning fast outfield! Ball flies${zEn} for FOUR!`,
+    `Timed to perfection${zThrough}! Nobody moves — four runs!`,
+    `Punished! ${bat} sends ${bwl}${zEn} racing to the rope!`,
+    `Clean placement by ${bat}! Threading the needle${zThrough} for 4!`,
+    `No stopping that! Four runs${zThrough} off the bat of ${bat}!`,
+    `Sharp reflex shot${zEn}, speeds away for a boundary!`,
+    `What a crisp sound off the bat! FOUR${zEn} for ${bat}!`,
+    `Lovely wristwork from ${bat}! Runs away${zThrough} for 4!`
+  ];
+  const fourHI=[
+    `CHAUKKA! ${bat} ne${zHi} gap mein shaandaar shot maara!`,
+    `Boundary! ${bwl} ki ball ko ${bat} ne${zHi} fence paar pahunchaya!`,
+    `Kamaal ki placement${zHi}! ${bat} ke khaate mein 4 runs!`,
+    `Tez ball${zHi} seedha boundary line paar — Four!`,
+    `Fielders sirf dekhte reh gaye, ${bat} ka solid chaukka${zHi}!`,
+    `Khoobsurat shot by ${bat}${zHi}, 4 runs mil gaye!`,
+    `Smart batting! ${bat} ne mauka nahi chhoda${zHi}, 4!`,
+    `Boundary paar! ${bat} ne 4 runs jode!`,
+    `Pure class! ${bat} ka bat chala aur ball${zHi} 4 ke liye gayi!`,
+    `Fielder ke paas koi mauka nahi! Seedha 4 runs!`,
+    `Fast outfield ka poora fayda — ${zHi} shaandaar chaukka!`,
+    `Timing dekho ${bat} ki! Ball goli ki tarah${zHi} boundary paar!`,
+    `Gap ko ekdam sahi padha ${bat} ne — clean FOUR!`,
+    `Sahi jawaab ${bwl} ko! ${bat} ne${zHi} 4 runs nikal liye!`,
+    `Aankhon ko sukh dene wala shot! Four runs to ${bat}!`
+  ];
+  const oneEN=[`Single! ${bat} rotates the strike neatly${zEn}.`,`Played carefully${zEn}, quick single taken by ${bat}.`,`Soft hands from ${bat}, pushes it${zEn} for 1.`,`Smart nudge${zEn}, keeping the scoreboard ticking.`,`Good rotation! ${bat} steers it${zEn} for a single.`,`Tucked away${zEn}, easy one run.`,`Quick call! ${bat} taps it${zEn} and crosses over.`,`Worked gently${zEn} off ${bwl} for a single.`];
+  const oneHI=[`Single! ${bat} ne samajhdari se${zHi} khel kar strike rotate ki.`,`Aaraam se${zHi} dhakela aur ek run chura liya.`,`Soft hands se khela ${bat} ne${zHi}, 1 run!`,`Tez daud kar ${bat} ne${zHi} 1 run nikal liya.`,`Scoreboard chalta raha — ${bat} ka safe single${zHi}.`,`Gap mein push kiya${zHi} aur aasani se 1 run.`,`Badiya talmel! ${bat} ne${zHi} single complete kiya.`,`Bina risk liye ${bat} ne${zHi} 1 run liya.`];
+  const twoEN=[`Two runs! ${bat} places it nicely${zEn} and comes back for the second.`,`Great running! ${bat} turns it${zEn} for a comfortable brace.`,`Good placement in the deep${zEn} — easy 2 runs!`,`Pushed hard${zEn}, batters sprint back for two.`,`Finds the empty pocket${zEn}, picks up 2 runs.`,`Hustle between the wickets! Two runs to ${bat}.`];
+  const twoHI=[`Do runs! ${bat} ne gap mein${zHi} khel kar aasani se 2 runs liye.`,`Tez running! Dono batsmen ne${zHi} 2 runs poore kiye.`,`Badiya placement${zHi}, fielder aane tak do run mil gaye.`,`Chaturai se khela ${bat} ne${zHi} aur 2 runs nikal liye.`,`Achi fitness! Single ko double mein badal diya.`,`Deep mein ball gayi${zHi}, 2 runs aaraam se!`];
+  const threeEN=[`Three runs! Brilliant running${zEn} by ${bat}!`,`Chased hard near the rope${zEn} — saved a run, 3 taken!`,`Superb placement${zEn}, batters race through for 3!`,`Excellent fitness! ${bat} picks up a tiring triple!`];
+  const threeHI=[`Teen runs! ${bat} ne${zHi} tez daud kar 3 runs nikal liye!`,`Boundary par achhi fielding ne 1 run bachaya, par 3 runs mile!`,`Zabardast running! Dono batsmen ne 3 runs complete kiye.`,`Kamaal ki fitness! ${zHi} badiya 3 runs.`];
+  const dotGenEN=[`Dot ball! Tight bowling by ${bwl} to ${bat}.`,`No run! ${bat} plays it safely${zEn}.`,`Straight to the fielder${zEn} — no run.`,`Good discipline from ${bwl}, keeps ${bat} quiet.`,`Solid defense by ${bat}, respects the good ball.`,`Pressure building! Another dot ball by ${bwl}.`];
+  const dotGenHI=[`Dot ball! ${bwl} ne ${bat} ko bandh kar rakha.`,`Koi run nahi! ${bat} ne safe defense kiya.`,`Seedha fielder ke haath mein${zHi} — dot ball.`,`Achi line aur length ${bwl} ki, no run!`,`Pressure ban raha hai! Ek aur dot ball.`,`${bat} ne shot maara par gap nahi mila${zHi}.`];
+
+  let en='',hi='';
+  if(ev==='WD'){
+    en=rn===4?`Wide down the leg and races away for FOUR! 5 extra runs.`:rn>0?`Wide ball by ${bwl}! Plus ${rn} extra run${rn>1?'s':''} taken.`:pickNoRepeat('wdE',[`Wide ball by ${bwl}, straying outside the line.`,`Too wide! Umpire stretches his arms — extra run.`,`Way off target from ${bwl}, called wide.`]);
+    hi=rn===4?`WIDE aur boundary paar! 5 extra runs!`:rn>0?`Wide ball! Saath mein ${rn} extra run bhi bhaag liye.`:pickNoRepeat('wdH',[`${bwl} ki line bhatki, Wide ball!`,`Bahut bahar ball, Umpire ka Wide ishara!`,`Extra run mila Wide se.`]);
+  }else if(ev==='NB'){
+    en=`NO BALL by ${bwl}! ${rn>0?`${bat} hits ${rn} run${rn>1?'s':''}${zEn}! `:''}FREE HIT coming up!`;
+    hi=`NO BALL! ${rn>0?`${bat} ne ${rn} run bhi maare${zHi}! `:''}Ab agli ball FREE HIT hogi!`;
+  }else if(ev==='LB'){
+    en=pickNoRepeat('lbE',[`Leg Bye! Clips the pad${zEn}, ${rn} run${rn===1?'':'s'} added.`,`Deflected off the thigh pad${zEn}, ${rn} leg bye${rn===1?'':'s'}.`]);
+    hi=pickNoRepeat('lbH',[`Leg Bye! Pad par lag kar ball nikli, ${rn} run mila.`,`Bat se nahi lagi, pad se deflect hoke ${rn} leg bye.`]);
+  }else if(ev==='B'){
+    en=pickNoRepeat('bE',[`Bye! Keeper misses it, ${rn} extra run${rn===1?'':'s'} taken.`,`Through the keeper's gloves! ${rn} bye${rn===1?'':'s'} added.`]);
+    hi=pickNoRepeat('bH',[`Bye! Keeper se miss hui, ${rn} extra run bhaag liye.`,`Gloves se chhoot gayi, ${rn} bye runs mile.`]);
+  }else if(ev==='W'){
+    const wz=wZone?` in the ${wZone}`:(z?` at ${z}`:'');
+    const wzHi=wZone?` ${wZone} par`:(z?` ${z} par`:'');
+    const rTxt=rn>0?` (${rn} run${rn>1?'s':''} completed)`:'';
+    const rTxtHi=rn>0?` (${rn} run poora hua)`:'';
+    if(tp==='Bowled'){
+      en=pickNoRepeat('wBE',[`BOWLED! ${bwl} shatters the stumps! ${bat} has to go!`,`TIMBER! ${bwl} crashes through ${bat}'s defense!`,`CLEAN BOWLED! Stumps flying everywhere — big wicket for ${bwl}!`]);
+      hi=pickNoRepeat('wBH',[`BOWLED! ${bwl} ne stumps uda diye! ${bat} out!`,`CLEAN BOWLED! ${bat} kuch samajh hi nahi paaye!`,`STUMPS BIKHAR GAYE! ${bwl} ko bada wicket!`]);
+    }else if(tp==='Caught'){
+      en=`OUT! ${bat} caught${wz}${hlp?' by '+hlp:''}! Big wicket for ${bwl}!`;
+      hi=`OUT! ${bat}${wzHi} catch out${hlp?' ('+hlp+' ne pakda)':''}! ${bwl} ko bada wicket!`;
+    }else if(tp==='Stumping'){
+      en=`STUMPED! Sharp glovework${hlp?' by '+hlp:''} behind the stumps! ${bat} walks back!`;
+      hi=`STUMPED! ${hlp?hlp+' ki tez stumping! ':''}${bat} out hokar wapas jaate hue!`;
+    }else if(tp==='Run Out'){
+      en=`RUN OUT${wz}${hlp?' by '+hlp:''}! Brilliant fielding sends ${bat} packing!${rTxt}`;
+      hi=`RUN OUT${wzHi}${hlp?' ('+hlp+' ka throw)':''}! ${bat} out!${rTxtHi}`;
+    }else{
+      en=`OUT! ${tp}! Unfortunate dismissal for ${bat}!`;
+      hi=`OUT! ${bat} ${tp} hokar wapas jaate hue!`;
+    }
+  }else{
+    if(rn===6){en=pickNoRepeat('6E',sixEN);hi=pickNoRepeat('6H',sixHI)}
+    else if(rn===4){en=pickNoRepeat('4E',fourEN);hi=pickNoRepeat('4H',fourHI)}
+    else if(rn===3){en=pickNoRepeat('3E',threeEN);hi=pickNoRepeat('3H',threeHI)}
+    else if(rn===2){en=pickNoRepeat('2E',twoEN);hi=pickNoRepeat('2H',twoHI)}
+    else if(rn===1){en=pickNoRepeat('1E',oneEN);hi=pickNoRepeat('1H',oneHI)}
+    else{
+      const dmE={
+        'Yorker':[`Toe-crushing yorker by ${bwl}! ${bat} digs it out just in time — dot!`,`Perfect yorker! ${bat} barely gets the bat down, no run.`],
+        'Bouncer':[`Sharp bouncer by ${bwl}! ${bat} ducks under it safely — no run.`,`Nasty short bumper! ${bat} sways out of the way, dot ball.`],
+        'Short Ball':[`Short delivery by ${bwl}, ${bat} tries to pull and misses — dot!`,`Back of a length, ${bat} defends solidly — no run.`],
+        'Slower':[`Clever slower ball by ${bwl}! ${bat} is completely fooled — no run!`,`Takes the pace off nicely, ${bat} checks the shot — dot.`],
+        'Good Length':[`Tight good length ball from ${bwl}, ${bat} respects it — dot.`,`On a teasing length, ${bat} plays it back to ${bwl}.`],
+        'Full Length':[`Full length delivery, driven straight to the fielder${zEn} — no run.`],
+        'Full Toss':[`Full toss missed by ${bat}, straight to the fielder — dot!`],
+        'Spin/Turn':[`Lovely turn from ${bwl}! ${bat} is beaten — dot ball!`,`Rips past the outside edge! Magic delivery from ${bwl}.`]
+      };
+      const dmH={
+        'Yorker':[`${bwl} ki khatarnak yorker! ${bat} ne badi mushkil se roka — dot!`,`Sateek yorker! Kisi tarah bat laga kar bachaya ${bat} ne.`],
+        'Bouncer':[`Tez bouncer! ${bat} ne jhuk kar bacha liya — koi run nahi.`,`Uchaal bhari ball, keeper ke haath mein — dot.`],
+        'Short Ball':[`Short ball, ${bat} pull karne mein chook gaye — dot!`,`Chhoti ball par defense kiya ${bat} ne, no run.`],
+        'Slower':[`Slower ball se chakma khaya ${bat} ne! ${bwl} ki smart bowling!`,`Gati kam ki aur ${bat} jaldi shot khel baithe — dot!`],
+        'Good Length':[`Ekdam sahi good length ball, ${bat} ne defense kiya — no run.`,`Sateek jagah par ball daali ${bwl} ne, dot!`],
+        'Full Length':[`Full length ball, seedha fielder ke haath mein — koi run nahi.`],
+        'Full Toss':[`Full toss par mauka chook gaye ${bat} — dot ball!`],
+        'Spin/Turn':[`Gajab ka turn! ${bwl} ne ${bat} ko beat kar diya — dot!`,`Edge ke bilkul paas se nikli ball, lajawab spin!`]
+      };
+      en=d&&dmE[d]?pickNoRepeat('dE_'+d,dmE[d]):pickNoRepeat('dE_gen',dotGenEN);
+      hi=d&&dmH[d]?pickNoRepeat('dH_'+d,dmH[d]):pickNoRepeat('dH_gen',dotGenHI);
+    }
+  }
+  if(d&&rn>0&&ev==='NORM'){en=`[${d}] ${en}`;hi=`[${d}] ${hi}`}
+  if(fh&&ev!=='NB'){en=`[FREE HIT] ${en}`;hi=`[FREE HIT] ${hi}`}
+  if(note){en+=` — ${note}`;hi+=` — ${note}`}
+  return {en,hi};
+}
+
+function addComm(lbl,cls,txt){
+  if(!S.state.comm)S.state.comm=[];
+  const ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
+  S.state.comm.push({ov,l:lbl,c:cls,en:txt.en,hi:txt.hi});
+  if(S.state.comm.length>150)S.state.comm.shift();
+}
+function addAlert(badge,en,hi){
+  if(!S.state.comm)S.state.comm=[];
+  const ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
+  S.state.comm.push({ov,l:badge,c:'e',en,hi});
+}
+
+function authUI(){
+  document.body.classList.toggle('is-admin',isAdmin);
+  $('admBox').classList.toggle('hide',!isAdmin);
+  $('inBtn').classList.toggle('hide',isAdmin);
+  $('outBtn').classList.toggle('hide',!isAdmin);
+  $('rstWrap').classList.toggle('hide',!(isAdmin&&localStorage.getItem('gpl_reset_backup')));
+  draw();
+}
+function doLogin(){
+  if($('lM').value.trim()==='9999999934'&&$('lP').value.trim()==='admi@n12@3'){
+    isAdmin=true;localStorage.setItem('gpl_adm','1');$('lMod').classList.add('hide');authUI();
+  }else alert('Wrong ID or Password');
+}
+function logout(){isAdmin=false;localStorage.removeItem('gpl_adm');authUI()}
+
+async function pull(){
+  if(!sb){$('sync').textContent='Offline Mode';return}
+  try{
+    const [sRes,hRes]=await Promise.all([sb.from('live_score').select('*').eq('id',1).maybeSingle(),sb.from('match_history').select('*').order('id',{ascending:false})]);
+    if(sRes.error){$('sync').textContent='Sync Error';return}
+    if(sRes.data){
+      S=sRes.data;if(!S.state||!S.state.batters)S.state=blankState();
+      if(!S.state.batOrder)S.state.batOrder=Object.keys(S.state.batters||{});
+      if(!S.state.extras)S.state.extras={wd:0,nb:0,lb:0,b:0};if(!S.state.fow)S.state.fow=[];if(!S.state.soHistory)S.state.soHistory=[];if(!S.state.comm)S.state.comm=[];
+      if(S.state.partR===undefined)S.state.partR=0;if(S.state.partB===undefined)S.state.partB=0;
+      localStorage.setItem('gpl_live_s',JSON.stringify(S));
+    }
+    if(hRes.data){H=hRes.data;localStorage.setItem('gpl_hist',JSON.stringify(H))}
+    $('sync').textContent='Live Synced';draw();
+    if(!urlOpened){
+      const mid=new URLSearchParams(location.search).get('match');
+      if(mid&&H.length){const idx=H.findIndex(r=>String(r.id)===mid);if(idx>=0){urlOpened=true;openHist(idx)}}
+    }
+  }catch(e){$('sync').textContent='Offline Mode'}
+}
+async function push(){
+  localStorage.setItem('gpl_live_s',JSON.stringify(S));draw();if(!sb)return;
+  try{
+    const {error}=await sb.from('live_score').upsert({id:1,match_title:S.match_title,runs:S.runs,wickets:S.wickets,balls:S.balls,total_overs:S.total_overs,powerplay_overs:S.powerplay_overs,is_free_hit:S.is_free_hit,history:S.history,state:S.state},{onConflict:'id'});
+    $('sync').textContent=error?'Sync Error':'Live Synced';
+  }catch(e){$('sync').textContent='Sync Error'}
+}
+if(sb){try{sb.channel('gpl-pro-sc').on('postgres_changes',{event:'*',schema:'public'},pull).subscribe()}catch(e){}}
+setInterval(()=>{if(!isAdmin&&sb)pull()},5000);
+
+function addBatSerial(name){
+  const x=S.state;if(!x.batOrder)x.batOrder=Object.keys(x.batters||{});
+  if(!x.batters[name])x.batters[name]={r:0,b:0,f:0,s:0,o:''};
+  if(!x.batOrder.includes(name))x.batOrder.push(name);
+}
+function ens(){
+  const x=S.state;if(!x.extras)x.extras={wd:0,nb:0,lb:0,b:0};if(!x.fow)x.fow=[];if(!x.comm)x.comm=[];
+  addBatSerial(x.striker);
+  addBatSerial(x.nonStriker);
+  if(!x.bowlers[x.bowler])x.bowlers[x.bowler]={b:0,m:0,r:0,w:0,ex:0};
+}
+function snap(){if(!S.state.undo)S.state.undo=[];S.state.undo.push(JSON.stringify({runs:S.runs,wickets:S.wickets,balls:S.balls,fh:S.is_free_hit,h:S.history,st:{...S.state,undo:[]}}));if(S.state.undo.length>20)S.state.undo.shift()}
+function undo(){
+  if(!S.state.undo?.length)return alert('No previous ball to undo!');
+  const keep=S.state.undo;const x=JSON.parse(keep.pop());
+  S.runs=x.runs;S.wickets=x.wickets;S.balls=x.balls;S.is_free_hit=x.fh;S.history=x.h;S.state=x.st;S.state.undo=keep;
+  /* Silent Undo: Do NOT repeat voice commentary */
+  lastSpokenCount=(S.state.comm||[]).length;
+  if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
+  setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+
+function saveSetup(){
+  clearResetBak();showSetupManual=false;
+  const bt=$('eBat').value.trim()||'Team A',bw=$('eBowl').value.trim()||'Team B';
+  const no=$('eNo').value.trim()||'1';S.state.tournament=$('eTourn').value.trim();S.state.matchNo=no;S.state.baseMatchNo=no;
+  S.state.batTeam=bt;S.state.bowlTeam=bw;S.state.toss=$('eToss').value.trim();
+  S.match_title=`${bt} vs ${bw}`;S.total_overs=+$('eOv').value||10;S.powerplay_overs=+$('ePP').value||3;push();
+}
+function setCrease(){
+  clearResetBak();
+  const s=$('eStr').value.trim()||S.state.striker,ns=$('eNStr').value.trim()||S.state.nonStriker,b=$('eBwl').value.trim()||S.state.bowler;
+  S.state.striker=s;S.state.nonStriker=ns;S.state.bowler=b;ens();push();
+}
+function swap(){const t=S.state.striker;S.state.striker=S.state.nonStriker;S.state.nonStriker=t;push()}
+function markFinal(){S.state.isFinal=true;showSetupManual=false;push()}
+function retireHurt(){if(S.state.isFinal)return alert('Match is Finished!');const nb=prompt('Retired Hurt! Enter replacement Batter name:');if(!nb||!nb.trim())return;snap();ens();S.state.batters[S.state.striker].o='retired hurt';S.state.striker=nb.trim();S.state.partR=0;S.state.partB=0;ens();push()}
+
+function openBowlerModal(title){
+  const x=S.state,ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
+  $('bmTitle').textContent=title||'Over Complete!';
+  $('bmInfo').textContent=`Score: ${S.runs}/${S.wickets} (${ov} ov)  •  Last Over: ${x.lastOverRuns||0} runs`;
+  const prev=Object.keys(x.bowlers||{});
+  $('bmChips').innerHTML=prev.length?prev.map(n=>`<button class="chip" onclick="$('bmInput').value='${n.replace(/'/g,"\\'")}'">${n}</button>`).join(''):'<small style="color:var(--mut)">No previous bowlers</small>';
+  $('bmInput').value=x.bowler||'';
+  $('bMod').classList.remove('hide');
+}
+function confirmBowler(){
+  const nb=$('bmInput').value.trim();
+  if(nb){S.state.bowler=nb;ens()}
+  $('bMod').classList.add('hide');push();
+}
+function start2nd(auto){
+  const t=S.runs+1;if(!auto&&!confirm(`Start 2nd Innings? Target = ${t}`))return;
+  const x=S.state,oldBat=x.batTeam,oldBowl=x.bowlTeam;
+  const firstInn=packInn(oldBat,S.runs,S.wickets,S.balls,x);
+  const oldComm=cp(x.comm||[]);
+  S.runs=0;S.wickets=0;S.balls=0;S.is_free_hit=false;S.history=[];showSetupManual=false;
+  S.state={...blankState(),tournament:x.tournament||'',matchNo:x.matchNo,baseMatchNo:x.baseMatchNo||x.matchNo,batTeam:oldBowl,bowlTeam:oldBat,toss:x.toss,innings:2,target:t,soCount:x.soCount||0,mainMatch:x.mainMatch||null,soHistory:cp(x.soHistory||[]),firstInn,comm:oldComm};
+  addAlert('2ND',`2nd Innings starts! ${oldBowl} need ${t} runs to win.`,`2nd Innings shuru! ${oldBowl} ko jeet ke liye ${t} runs chahiye.`);
+  S.match_title=`${oldBowl} vs ${oldBat}`;$('eStr').value='';$('eNStr').value='';$('eBwl').value='';
+  setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+
+function startSuperOver(){
+  const x=S.state,nextSO=(x.soCount||0)+1;
+  if(!confirm(`Start Super Over #${nextSO} (1 Over Each)?\nMain match scorecard will stay safely saved!`))return;
+  let mainMatch=x.mainMatch?cp(x.mainMatch):null;
+  let soHistory=cp(x.soHistory||[]);
+  if((x.soCount||0)===0)mainMatch={inn1:cp(x.firstInn),inn2:packInn(x.batTeam,S.runs,S.wickets,S.balls,x)};
+  else soHistory.push({soNum:x.soCount,inn1:cp(x.firstInn),inn2:packInn(x.batTeam,S.runs,S.wickets,S.balls,x),result:x.winnerMsg||'Tied'});
+  const baseNo=x.baseMatchNo||x.matchNo||'1',t1=x.batTeam,t2=x.bowlTeam,oldComm=cp(x.comm||[]);
+  S.runs=0;S.wickets=0;S.balls=0;S.total_overs=1;S.powerplay_overs=0;S.is_free_hit=false;S.history=[];showSetupManual=false;
+  S.state={...blankState(),tournament:x.tournament||'',matchNo:`${baseNo} (SO ${nextSO})`,baseMatchNo:baseNo,batTeam:t1,bowlTeam:t2,toss:`Super Over #${nextSO} — 1 Over Each`,innings:1,target:0,soCount:nextSO,mainMatch,soHistory,comm:oldComm};
+  addAlert('SO',`SUPER OVER #${nextSO} begins! 1 Over each.`,`SUPER OVER #${nextSO} shuru! 1-1 over ka muqabla.`);
+  S.match_title=`${t1} vs ${t2}`;setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+
+function resetAll(){
+  if(!confirm('Start fresh new match?\n(You can click Undo Reset until you start scoring or save setup.)'))return;
+  localStorage.setItem('gpl_reset_backup',JSON.stringify(S));
+  S.runs=0;S.wickets=0;S.balls=0;S.is_free_hit=false;S.history=[];S.state=blankState();S.match_title='Team A vs Team B';
+  lastSpokenCount=0;showSetupManual=false;setMode('NORM');setDeliv('Normal');setZone('Any');push();$('rstWrap').classList.remove('hide');
+}
+
+/* FIXED: isLegalBall prevents Wide/No-Ball on 0.0 from reopening bowler modal or swapping strike! */
+function checkEndOrOver(isLegalBall){
+  const x=S.state,isSO=(x.soCount||0)>0,maxBalls=(S.total_overs||10)*6,maxWkts=isSO?2:10;
+  if(x.innings===2&&x.target>0){
+    if(S.runs>=x.target){
+      const wLeft=Math.max(0,maxWkts-S.wickets);x.isFinal=true;x.isTied=false;
+      x.winnerMsg=isSO?`${x.batTeam.toUpperCase()} WON SUPER OVER #${x.soCount} BY ${wLeft} WICKET${wLeft===1?'':'S'}!`:`${x.batTeam.toUpperCase()} WON BY ${wLeft} WICKET${wLeft===1?'':'S'}!`;
+      addAlert('WIN',`${x.winnerMsg} Congratulations to ${x.batTeam}!`,`${x.winnerMsg} ${x.batTeam} ko badhai!`);playSFX('HT');return;
+    }
+    if(S.balls>=maxBalls||S.wickets>=maxWkts){
+      const firstScore=x.target-1;x.isFinal=true;
+      if(S.runs===firstScore){x.isTied=true;x.winnerMsg=isSO?`SUPER OVER #${x.soCount} TIED! PLAY SUPER OVER #${x.soCount+1}!`:'MATCH TIED! SUPER OVER TIME!'}
+      else{const diff=firstScore-S.runs;x.isTied=false;x.winnerMsg=isSO?`${x.bowlTeam.toUpperCase()} WON SUPER OVER #${x.soCount} BY ${diff} RUN${diff===1?'':'S'}!`:`${x.bowlTeam.toUpperCase()} WON BY ${diff} RUN${diff===1?'':'S'}!`}
+      addAlert('WIN',`${x.winnerMsg} What a thrilling finish!`,`${x.winnerMsg} Kya romanchak match tha!`);playSFX('HT');return;
+    }
+  }
+  if(!isLegalBall)return;
+
+  if(S.balls>0&&S.balls%6===0){
+    const ovNum=Math.floor(S.balls/6);
+    const bwlName=x.bowler,bw=x.bowlers[bwlName]||{b:0,m:0,r:0,w:0};
+    x.lastOverRuns=x.overRuns||0;
+    if((x.overRuns||0)===0){
+      bw.m=(bw.m||0)+1;
+      addAlert('M',`MAIDEN OVER by ${bwlName}! Brilliant spell!`,`MAIDEN OVER! ${bwlName} ka shaandaar over!`);
+    }
+    /* Complete Over-End Audio Summary */
+    const crr=S.balls>0?((S.runs/S.balls)*6).toFixed(2):'0.00';
+    const bOv=`${Math.floor(bw.b/6)}.${bw.b%6}`;
+    const spellEN=`${bwlName} has ${bw.w} wicket${bw.w===1?'':'s'} for ${bw.r} runs in ${bOv} overs.`;
+    const spellHI=`${bwlName} ne ${bOv} overs mein ${bw.r} run dekar ${bw.w} wicket liye hain.`;
+    const pEN=`Partnership is ${x.partR||0} off ${x.partB||0} balls between ${x.striker} and ${x.nonStriker}.`;
+    const pHI=`${x.striker} aur ${x.nonStriker} ke beech ${x.partB||0} balls mein ${x.partR||0} runs ki partnership hai.`;
+    if(x.innings===1){
+      const proj=Math.round((S.runs/S.balls)*maxBalls);
+      const ovEN=`End of over ${ovNum}! ${x.lastOverRuns} runs off the over. Score is ${S.runs} for ${S.wickets}, run rate ${crr}. Projected score around ${proj}. ${pEN} ${spellEN}`;
+      const ovHI=`Over number ${ovNum} samapt! Is over mein ${x.lastOverRuns} runs aaye. Score hai ${S.runs} par ${S.wickets} wicket, run rate ${crr}. Projected score lagbhag ${proj}. ${pHI} ${spellHI}`;
+      addAlert('OV',ovEN,ovHI);
+    }else{
+      const need=Math.max(0,x.target-S.runs),left=Math.max(0,maxBalls-S.balls);
+      const rrr=left>0?((need/left)*6).toFixed(2):'0.00';
+      const ovEN=`End of over ${ovNum}! ${x.lastOverRuns} runs off the over. Score is ${S.runs} for ${S.wickets}. They need ${need} runs in ${left} balls, required rate ${rrr}. ${pEN} ${spellEN}`;
+      const ovHI=`Over number ${ovNum} samapt! Is over mein ${x.lastOverRuns} runs aaye. Score hai ${S.runs} par ${S.wickets}. Jeet ke liye ${left} balls mein ${need} runs chahiye, required rate ${rrr}. ${pHI} ${spellHI}`;
+      addAlert('OV',ovEN,ovHI);
+    }
+    x.overRuns=0;x.over6=0;
+  }
+
+  if(S.balls>=maxBalls||S.wickets>=maxWkts){
+    if(x.innings===1){if(confirm(`${isSO?'Super Over #'+x.soCount+' ':''}1st Innings Complete (${S.runs}/${S.wickets})!\nStart 2nd Innings now? (Target: ${S.runs+1})`))start2nd(true);else x.isFinal=true}return;
+  }
+  if(S.balls>0&&S.balls%6===0){
+    const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t;
+    openBowlerModal(`Over ${Math.floor(S.balls/6)}.0 Complete!`);
+  }
+}
+
+function playRun(rn){
+  if(S.state.isFinal)return alert('Match is Finished! Use "Save History" or "New / Reset".');
+  clearResetBak();
+  snap();ens();const x=S.state,bt=x.batters[x.striker],bw=x.bowlers[x.bowler],prevR=bt.r,wasFH=S.is_free_hit;
+  const bat=x.striker,bwl=x.bowler;
+  if(mode==='WD'){
+    const tot=1+rn;S.runs+=tot;bw.r+=tot;bw.ex=(bw.ex||0)+tot;x.extras.wd+=tot;x.overRuns=(x.overRuns||0)+tot;x.partR=(x.partR||0)+tot;
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    const lb=rn?`WD+${rn}`:'WD';S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('WD',rn,bat,bwl,'','',wasFH,''));checkEndOrOver(false);
+  }else if(mode==='NB'){
+    const tot=1+rn;S.runs+=tot;bw.r+=tot;bw.ex=(bw.ex||0)+1;x.extras.nb+=1;x.overRuns=(x.overRuns||0)+tot;x.partR=(x.partR||0)+tot;
+    if(rn>0){bt.r+=rn;if(rn===4){bt.f++;playSFX('4')}if(rn===6){bt.s++;playSFX('6')}}
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    S.is_free_hit=true;const lb=rn?`NB+${rn}`:'NB';S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('NB',rn,bat,bwl,'','',wasFH,''));checkEndOrOver(false);
+  }else if(mode==='LB'){
+    S.runs+=rn;S.balls++;bt.b++;bw.b++;x.extras.lb+=rn;x.partR=(x.partR||0)+rn;x.partB=(x.partB||0)+1;S.is_free_hit=false;x.streakW=0;x.streak6=0;
+    const lb=`LB${rn}`;S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('LB',rn,bat,bwl,'','',wasFH,''));
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    checkEndOrOver(true);
+  }else if(mode==='B'){
+    S.runs+=rn;S.balls++;bt.b++;bw.b++;x.extras.b+=rn;x.partR=(x.partR||0)+rn;x.partB=(x.partB||0)+1;S.is_free_hit=false;x.streakW=0;x.streak6=0;
+    const lb=`B${rn}`;S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('B',rn,bat,bwl,'','',wasFH,''));
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    checkEndOrOver(true);
+  }else{
+    S.runs+=rn;S.balls++;bt.b++;bt.r+=rn;bw.b++;bw.r+=rn;x.overRuns=(x.overRuns||0)+rn;x.partR=(x.partR||0)+rn;x.partB=(x.partB||0)+1;x.streakW=0;
+    if(rn===6){bt.s++;x.streak6=(x.streak6||0)+1;x.over6=(x.over6||0)+1}else x.streak6=0;
+    if(rn===4){bt.f++;playSFX('4')}
+    S.is_free_hit=false;
+    const lb=String(rn),cls=rn===4?'f':rn===6?'s':'';
+    S.history.push({l:lb,e:false,w:false});
+    addComm(lb,cls,genComm('NORM',rn,bat,bwl,'','',wasFH,''));
+    if(x.streak6===3){
+      const q=q6x3(bat);addAlert('6x3',q.en,q.hi);playSFX('HT');x.streak6=0;
+    }else if(x.streak6===2){
+      addAlert('66',`Two sixes in a row by ${bat}! One more for a Hat-Trick of Sixes!`,`Lagatar do chhakke ${bat} ke! Ek aur chhakka aur Hat-Trick!`);playSFX('6');
+    }else if(rn===6){playSFX('6')}
+    if(prevR<50&&bt.r>=50){const q=q50(bat,bt.b);addAlert('50',q.en,q.hi)}
+    else if(prevR<100&&bt.r>=100){const q=q100(bat,bt.b);addAlert('100',q.en,q.hi)}
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    checkEndOrOver(true);
+  }
+  if($('eCommNote'))$('eCommNote').value='';
+  setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+function start2nd(auto){
+  const t=S.runs+1;if(!auto&&!confirm(`Start 2nd Innings? Target = ${t}`))return;
+  const x=S.state,oldBat=x.batTeam,oldBowl=x.bowlTeam;
+  const firstInn=packInn(oldBat,S.runs,S.wickets,S.balls,x);
+  const oldComm=cp(x.comm||[]);
+  S.runs=0;S.wickets=0;S.balls=0;S.is_free_hit=false;S.history=[];showSetupManual=false;
+  S.state={...blankState(),tournament:x.tournament||'',matchNo:x.matchNo,baseMatchNo:x.baseMatchNo||x.matchNo,batTeam:oldBowl,bowlTeam:oldBat,toss:x.toss,innings:2,target:t,soCount:x.soCount||0,mainMatch:x.mainMatch||null,soHistory:cp(x.soHistory||[]),firstInn,comm:oldComm};
+  addAlert('2ND',`2nd Innings starts! ${oldBowl} need ${t} runs to win.`,`2nd Innings shuru! ${oldBowl} ko jeet ke liye ${t} runs chahiye.`);
+  S.match_title=`${oldBowl} vs ${oldBat}`;$('eStr').value='';$('eNStr').value='';$('eBwl').value='';
+  setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+
+function startSuperOver(){
+  const x=S.state,nextSO=(x.soCount||0)+1;
+  if(!confirm(`Start Super Over #${nextSO} (1 Over Each)?\nMain match scorecard will stay safely saved!`))return;
+  let mainMatch=x.mainMatch?cp(x.mainMatch):null;
+  let soHistory=cp(x.soHistory||[]);
+  if((x.soCount||0)===0)mainMatch={inn1:cp(x.firstInn),inn2:packInn(x.batTeam,S.runs,S.wickets,S.balls,x)};
+  else soHistory.push({soNum:x.soCount,inn1:cp(x.firstInn),inn2:packInn(x.batTeam,S.runs,S.wickets,S.balls,x),result:x.winnerMsg||'Tied'});
+  const baseNo=x.baseMatchNo||x.matchNo||'1',t1=x.batTeam,t2=x.bowlTeam,oldComm=cp(x.comm||[]);
+  S.runs=0;S.wickets=0;S.balls=0;S.total_overs=1;S.powerplay_overs=0;S.is_free_hit=false;S.history=[];showSetupManual=false;
+  S.state={...blankState(),tournament:x.tournament||'',matchNo:`${baseNo} (SO ${nextSO})`,baseMatchNo:baseNo,batTeam:t1,bowlTeam:t2,toss:`Super Over #${nextSO} — 1 Over Each`,innings:1,target:0,soCount:nextSO,mainMatch,soHistory,comm:oldComm};
+  addAlert('SO',`SUPER OVER #${nextSO} begins! 1 Over each.`,`SUPER OVER #${nextSO} shuru! 1-1 over ka muqabla.`);
+  S.match_title=`${t1} vs ${t2}`;setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+
+function resetAll(){
+  if(!confirm('Start fresh new match?\n(You can click Undo Reset until you start scoring or save setup.)'))return;
+  localStorage.setItem('gpl_reset_backup',JSON.stringify(S));
+  S.runs=0;S.wickets=0;S.balls=0;S.is_free_hit=false;S.history=[];S.state=blankState();S.match_title='Team A vs Team B';
+  lastSpokenCount=0;showSetupManual=false;setMode('NORM');setDeliv('Normal');setZone('Any');push();$('rstWrap').classList.remove('hide');
+}
+
+/* FIXED: isLegalBall prevents Wide/No-Ball on 0.0 from reopening bowler modal or swapping strike! */
+function checkEndOrOver(isLegalBall){
+  const x=S.state,isSO=(x.soCount||0)>0,maxBalls=(S.total_overs||10)*6,maxWkts=isSO?2:10;
+  if(x.innings===2&&x.target>0){
+    if(S.runs>=x.target){
+      const wLeft=Math.max(0,maxWkts-S.wickets);x.isFinal=true;x.isTied=false;
+      x.winnerMsg=isSO?`${x.batTeam.toUpperCase()} WON SUPER OVER #${x.soCount} BY ${wLeft} WICKET${wLeft===1?'':'S'}!`:`${x.batTeam.toUpperCase()} WON BY ${wLeft} WICKET${wLeft===1?'':'S'}!`;
+      addAlert('WIN',`${x.winnerMsg} Congratulations to ${x.batTeam}!`,`${x.winnerMsg} ${x.batTeam} ko badhai!`);playSFX('HT');return;
+    }
+    if(S.balls>=maxBalls||S.wickets>=maxWkts){
+      const firstScore=x.target-1;x.isFinal=true;
+      if(S.runs===firstScore){x.isTied=true;x.winnerMsg=isSO?`SUPER OVER #${x.soCount} TIED! PLAY SUPER OVER #${x.soCount+1}!`:'MATCH TIED! SUPER OVER TIME!'}
+      else{const diff=firstScore-S.runs;x.isTied=false;x.winnerMsg=isSO?`${x.bowlTeam.toUpperCase()} WON SUPER OVER #${x.soCount} BY ${diff} RUN${diff===1?'':'S'}!`:`${x.bowlTeam.toUpperCase()} WON BY ${diff} RUN${diff===1?'':'S'}!`}
+      addAlert('WIN',`${x.winnerMsg} What a thrilling finish!`,`${x.winnerMsg} Kya romanchak match tha!`);playSFX('HT');return;
+    }
+  }
+  if(!isLegalBall)return;
+
+  if(S.balls>0&&S.balls%6===0){
+    const ovNum=Math.floor(S.balls/6);
+    const bwlName=x.bowler,bw=x.bowlers[bwlName]||{b:0,m:0,r:0,w:0};
+    x.lastOverRuns=x.overRuns||0;
+    if((x.overRuns||0)===0){
+      bw.m=(bw.m||0)+1;
+      addAlert('M',`MAIDEN OVER by ${bwlName}! Brilliant spell!`,`MAIDEN OVER! ${bwlName} ka shaandaar over!`);
+    }
+    /* Complete Over-End Audio Summary */
+    const crr=S.balls>0?((S.runs/S.balls)*6).toFixed(2):'0.00';
+    const bOv=`${Math.floor(bw.b/6)}.${bw.b%6}`;
+    const spellEN=`${bwlName} has ${bw.w} wicket${bw.w===1?'':'s'} for ${bw.r} runs in ${bOv} overs.`;
+    const spellHI=`${bwlName} ne ${bOv} overs mein ${bw.r} run dekar ${bw.w} wicket liye hain.`;
+    const pEN=`Partnership is ${x.partR||0} off ${x.partB||0} balls between ${x.striker} and ${x.nonStriker}.`;
+    const pHI=`${x.striker} aur ${x.nonStriker} ke beech ${x.partB||0} balls mein ${x.partR||0} runs ki partnership hai.`;
+    if(x.innings===1){
+      const proj=Math.round((S.runs/S.balls)*maxBalls);
+      const ovEN=`End of over ${ovNum}! ${x.lastOverRuns} runs off the over. Score is ${S.runs} for ${S.wickets}, run rate ${crr}. Projected score around ${proj}. ${pEN} ${spellEN}`;
+      const ovHI=`Over number ${ovNum} samapt! Is over mein ${x.lastOverRuns} runs aaye. Score hai ${S.runs} par ${S.wickets} wicket, run rate ${crr}. Projected score lagbhag ${proj}. ${pHI} ${spellHI}`;
+      addAlert('OV',ovEN,ovHI);
+    }else{
+      const need=Math.max(0,x.target-S.runs),left=Math.max(0,maxBalls-S.balls);
+      const rrr=left>0?((need/left)*6).toFixed(2):'0.00';
+      const ovEN=`End of over ${ovNum}! ${x.lastOverRuns} runs off the over. Score is ${S.runs} for ${S.wickets}. They need ${need} runs in ${left} balls, required rate ${rrr}. ${pEN} ${spellEN}`;
+      const ovHI=`Over number ${ovNum} samapt! Is over mein ${x.lastOverRuns} runs aaye. Score hai ${S.runs} par ${S.wickets}. Jeet ke liye ${left} balls mein ${need} runs chahiye, required rate ${rrr}. ${pHI} ${spellHI}`;
+      addAlert('OV',ovEN,ovHI);
+    }
+    x.overRuns=0;x.over6=0;
+  }
+
+  if(S.balls>=maxBalls||S.wickets>=maxWkts){
+    if(x.innings===1){if(confirm(`${isSO?'Super Over #'+x.soCount+' ':''}1st Innings Complete (${S.runs}/${S.wickets})!\nStart 2nd Innings now? (Target: ${S.runs+1})`))start2nd(true);else x.isFinal=true}return;
+  }
+  if(S.balls>0&&S.balls%6===0){
+    const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t;
+    openBowlerModal(`Over ${Math.floor(S.balls/6)}.0 Complete!`);
+  }
+}
+
+function playRun(rn){
+  if(S.state.isFinal)return alert('Match is Finished! Use "Save History" or "New / Reset".');
+  clearResetBak();
+  snap();ens();const x=S.state,bt=x.batters[x.striker],bw=x.bowlers[x.bowler],prevR=bt.r,wasFH=S.is_free_hit;
+  const bat=x.striker,bwl=x.bowler;
+  if(mode==='WD'){
+    const tot=1+rn;S.runs+=tot;bw.r+=tot;bw.ex=(bw.ex||0)+tot;x.extras.wd+=tot;x.overRuns=(x.overRuns||0)+tot;x.partR=(x.partR||0)+tot;
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    const lb=rn?`WD+${rn}`:'WD';S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('WD',rn,bat,bwl,'','',wasFH,''));checkEndOrOver(false);
+  }else if(mode==='NB'){
+    const tot=1+rn;S.runs+=tot;bw.r+=tot;bw.ex=(bw.ex||0)+1;x.extras.nb+=1;x.overRuns=(x.overRuns||0)+tot;x.partR=(x.partR||0)+tot;
+    if(rn>0){bt.r+=rn;if(rn===4){bt.f++;playSFX('4')}if(rn===6){bt.s++;playSFX('6')}}
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    S.is_free_hit=true;const lb=rn?`NB+${rn}`:'NB';S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('NB',rn,bat,bwl,'','',wasFH,''));checkEndOrOver(false);
+  }else if(mode==='LB'){
+    S.runs+=rn;S.balls++;bt.b++;bw.b++;x.extras.lb+=rn;x.partR=(x.partR||0)+rn;x.partB=(x.partB||0)+1;S.is_free_hit=false;x.streakW=0;x.streak6=0;
+    const lb=`LB${rn}`;S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('LB',rn,bat,bwl,'','',wasFH,''));
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    checkEndOrOver(true);
+  }else if(mode==='B'){
+    S.runs+=rn;S.balls++;bt.b++;bw.b++;x.extras.b+=rn;x.partR=(x.partR||0)+rn;x.partB=(x.partB||0)+1;S.is_free_hit=false;x.streakW=0;x.streak6=0;
+    const lb=`B${rn}`;S.history.push({l:lb,e:true,w:false});
+    addComm(lb,'e',genComm('B',rn,bat,bwl,'','',wasFH,''));
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    checkEndOrOver(true);
+      }else{
+    S.runs+=rn;S.balls++;bt.b++;bt.r+=rn;bw.b++;bw.r+=rn;x.overRuns=(x.overRuns||0)+rn;x.partR=(x.partR||0)+rn;x.partB=(x.partB||0)+1;x.streakW=0;
+    if(rn===6){bt.s++;x.streak6=(x.streak6||0)+1;x.over6=(x.over6||0)+1}else x.streak6=0;
+    if(rn===4){bt.f++;playSFX('4')}
+    S.is_free_hit=false;
+    const lb=String(rn),cls=rn===4?'f':rn===6?'s':'';
+    S.history.push({l:lb,e:false,w:false});
+    addComm(lb,cls,genComm('NORM',rn,bat,bwl,'','',wasFH,''));
+    if(x.streak6===3){
+      const q=q6x3(bat);addAlert('6x3',q.en,q.hi);playSFX('HT');x.streak6=0;
+    }else if(x.streak6===2){
+      addAlert('66',`Two sixes in a row by ${bat}! One more for a Hat-Trick of Sixes!`,`Lagatar do chhakke ${bat} ke! Ek aur chhakka aur Hat-Trick!`);playSFX('6');
+    }else if(rn===6){playSFX('6')}
+    if(prevR<50&&bt.r>=50){const q=q50(bat,bt.b);addAlert('50',q.en,q.hi)}
+    else if(prevR<100&&bt.r>=100){const q=q100(bat,bt.b);addAlert('100',q.en,q.hi)}
+    if(rn%2===1){const t=x.striker;x.striker=x.nonStriker;x.nonStriker=t}
+    checkEndOrOver(true);
+  }
+  if($('eCommNote'))$('eCommNote').value='';
+  setMode('NORM');setDeliv('Normal');setZone('Any');push();
+}
+function openW(){if(S.state.isFinal)return alert('Match is Finished!');$('wMod').classList.remove('hide')}
+function confirmW(){
+  clearResetBak();
+  snap();ens();
+  const x=S.state,tp=$('wType').value,hlp=$('wHelp').value.trim(),nb=$('wNew').value.trim()||`Batter ${S.wickets+3}`;
+  const who=$('wWho')?$('wWho').value:'striker';
+  const rn=+$('wRuns')?.value||0;
+  const wz=$('wZone')?.value||'';
+
+  S.wickets++;S.balls++;
+  const strikerName=x.striker,nonStrikerName=x.nonStriker,bwl=x.bowler;
+  const outName=who==='nonStriker'?nonStrikerName:strikerName;
+
+  x.batters[strikerName].b++;
+  if(rn>0){
+    S.runs+=rn;x.batters[strikerName].r+=rn;x.bowlers[bwl].r+=rn;x.overRuns=(x.overRuns||0)+rn;
+  }
+
+  x.batters[outName].o=tp+(hlp?` (${hlp})`:'');
+  x.bowlers[bwl].b++;x.streak6=0;
+  if(tp!=='Run Out'){x.bowlers[bwl].w++;x.streakW=(x.streakW||0)+1}else x.streakW=0;
+  x.fow.push(`${S.wickets}-${S.runs} (${outName}, ${Math.floor(S.balls/6)}.${S.balls%6})`);
+  x.partR=0;x.partB=0;
+  S.is_free_hit=false;
+  S.history.push({l:rn?`${rn}+W`:'W',w:true,e:false});
+  addComm(rn?`${rn}+W`:'W','w',genComm('W',rn,outName,bwl,tp,hlp,false,wz));
+
+  if(x.streakW===3){
+    const q=qW3(bwl);addAlert('HT!',q.en,q.hi);playSFX('HT');x.streakW=0;
+  }else if(x.streakW===2){
+    addAlert('HT',`HAT-TRICK BALL! All eyes on ${bwl}!`,`HAT-TRICK BALL! ${bwl} ki agli ball par sabki nazar!`);playSFX('W');
+  }else{playSFX('W')}
+
+  if($('eCommNote'))$('eCommNote').value='';
+  $('wMod').classList.add('hide');$('wHelp').value='';$('wNew').value='';
+  if($('wWho'))$('wWho').value='striker';
+  if($('wRuns'))$('wRuns').value='0';
+  if($('wZone'))$('wZone').value='';
+
+  if(S.wickets<((x.soCount||0)>0?2:10)){
+    if(who==='nonStriker')x.nonStriker=nb;
+    else x.striker=nb;
+  }
+  ens();setMode('NORM');setDeliv('Normal');setZone('Any');checkEndOrOver(true);push();
+}
+
+function drawAdminMode(){
+  if(!isAdmin)return;
+  const x=S.state||blankState();
+  const inPlay=S.history.length>0&&!x.isFinal;
+  const is2ndStart=x.innings===2&&S.history.length===0&&!x.isFinal;
+  const showSetup=showSetupManual||x.isFinal||(!inPlay&&!is2ndStart);
+  const showCrease=showSetupManual||x.isFinal||!inPlay||is2ndStart;
+  $('setupSec').classList.toggle('hide',!showSetup);
+  $('creaseSec').classList.toggle('hide',!showCrease);
+  $('liveSec').classList.toggle('hide',!!x.isFinal);
+  $('tglSetupBtn').classList.toggle('hide',!inPlay&&!is2ndStart);
+  $('tglSetupBtn').textContent=showSetupManual?'Hide Setup':'Edit Setup';
+}
+
+function drawComm(){
+  const raw=S.state?.comm||[];
+  const list=raw.slice().reverse();
+  if(!list.length){$('commFeed').innerHTML='<p style="font-size:.8rem;color:var(--mut)">Commentary will appear here ball by ball...</p>';return}
+  $('commFeed').innerHTML=list.map(c=>`<div class="comm-item"><span class="comm-ov">${c.ov}</span><span class="comm-badge ${c.c||''}">${c.l}</span><span class="comm-txt">${cLang==='hi'?c.hi:c.en}</span></div>`).join('');
+  if(lastSpokenCount===-1){lastSpokenCount=raw.length}
+  else if(pendingSorry||raw.length>lastSpokenCount){
+    pendingSorry=false;
+    const latest=raw[raw.length-1];
+    speak(cLang==='hi'?latest.hi:latest.en);
+    lastSpokenCount=raw.length;
+  }
+}
+
+function orderedBatters(batters,order){
+  const b=batters||{},seen=new Set(),out=[];
+  (order||[]).forEach(n=>{if(b[n]&&!seen.has(n)){seen.add(n);out.push([n,b[n]])}});
+  Object.keys(b).forEach(n=>{if(!seen.has(n))out.push([n,b[n]])});
+  return out;
+}
+function batBadge(r){return r>=100?'<span class="mbadge">💯 100</span>':r>=50?'<span class="mbadge">⭐ 50</span>':r>=30?'<span class="mbadge">🔥 30+</span>':''}
+function bowlBadge(w){return w>=5?'<span class="mbadge">🏆 5W</span>':w>=3?'<span class="mbadge">🎯 3W</span>':''}
+function batHTML(batters,extras,striker,isFinal,order){
+  const ex=extras||{wd:0,nb:0,lb:0,b:0},tot=(ex.wd||0)+(ex.nb||0)+(ex.lb||0)+(ex.b||0);
+  const rows=orderedBatters(batters,order);
+  return `<tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>`+
+    (rows.map(([n,d])=>`<tr><td><b>${n}${n===striker&&!d.o&&!isFinal?' ★':''}</b>${batBadge(d.r)}<br><small style="color:var(--mut)">${d.o||'not out'}</small></td><td>${d.r}</td><td>${d.b}</td><td>${d.f}</td><td>${d.s}</td><td>${d.b?((d.r/d.b)*100).toFixed(1):'0.0'}</td></tr>`).join('')||'<tr><td colspan="6">Not started</td></tr>')+
+    `<tr class="exrow"><td colspan="6"><b>Extras: ${tot}</b> (wd ${ex.wd||0}, nb ${ex.nb||0}, lb ${ex.lb||0}, b ${ex.b||0})</td></tr>`;
+}
+function bowlHTML(bowlers,curr,isFinal){
+  return `<tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Ex</th><th>Econ</th></tr>`+
+    (Object.entries(bowlers||{}).map(([n,d])=>`<tr><td><b>${n}${n===curr&&!isFinal?' ●':''}</b>${bowlBadge(d.w)}</td><td>${Math.floor(d.b/6)}.${d.b%6}</td><td>${d.m||0}</td><td>${d.r}</td><td>${d.w}</td><td>${d.ex||0}</td><td>${d.b?((d.r/d.b)*6).toFixed(2):'0.00'}</td></tr>`).join('')||'<tr><td colspan="7">No data</td></tr>');
+}
+function innBlockHTML(title,color,inn){
+  if(!inn)return '';
+  return `<hr style="border-color:#e2e8f0;margin:12px 0"><h4 style="color:${color};font-size:.86rem;margin-bottom:4px">${title}: ${inn.team} (${inn.runs}/${inn.wickets}, ${inn.overs} ov)</h4>`+
+    `<div class="tw"><table>${batHTML(inn.batters,inn.extras,'',true,inn.batOrder)}</table></div>`+
+    (inn.fow?.length?`<p class="fowbox"><b>FoW:</b> ${inn.fow.join(', ')}</p>`:'')+
+    `<div class="tw" style="margin-top:6px"><table>${bowlHTML(inn.bowlers,'',true)}</table></div>`;
+}
+async function saveHistory(){
+  const x=S.state,ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
+  const defRes=x.winnerMsg||((x.innings===2&&x.target>0)?(S.runs>=x.target?`${x.batTeam} won`:`${x.bowlTeam} won`):'Completed');
+  const res=prompt('Result / Winner note:',defRes);if(res===null)return;
+  const potm=prompt('Player of the Match (optional):','')||'';
+  const row={
+    match_no:x.baseMatchNo||x.matchNo||'1',match_title:S.match_title,innings:x.innings||1,target:x.target||0,
+    runs:S.runs,wickets:S.wickets,overs:ov,result_text:res.trim()||defRes,
+    details:{tournament:x.tournament||'',toss:x.toss||'',potm:potm.trim(),soCount:x.soCount||0,batTeam:x.batTeam||'',bowlTeam:x.bowlTeam||'',batters:x.batters||{},batOrder:x.batOrder||Object.keys(x.batters||{}),bowlers:x.bowlers||{},extras:x.extras||{wd:0,nb:0,lb:0,b:0},fow:x.fow||[],history:S.history||[],comm:x.comm||[],firstInn:x.firstInn||null,mainMatch:x.mainMatch||null,soHistory:x.soHistory||[]}
+  };
+  if(sb){const {error}=await sb.from('match_history').insert([row]);if(error)return alert('Error: '+error.message);pull();alert('Full match scorecard + commentary saved!')}
+  else{H.unshift({...row,id:Date.now(),created_at:new Date().toISOString()});localStorage.setItem('gpl_hist',JSON.stringify(H));draw();alert('Saved locally!')}
+}
+
+function toggleHistComm(){
+  const bx=$('hmCommBox'),btn=$('hmCommBtn');
+  const hiding=bx.classList.toggle('hide');
+  btn.textContent=hiding?'🎙️ Show Commentary':'🙈 Hide Commentary';
+}
+function openHist(idx){
+  const r=H[idx];if(!r)return;activeHist=r;const d=r.details||{};
+  $('hmTitle').textContent=`${d.tournament?d.tournament+' • ':''}#${r.match_no||'-'} ${r.match_title}`;
+  $('hmSub').textContent=`${r.result_text||''}${d.toss?' • '+d.toss:''}`;
+  $('hmPotm').textContent=d.potm?`🏅 Player of the Match: ${d.potm}`:'';
+  let html='';
+  if(d.mainMatch){html+=innBlockHTML('Main Match • 1st Inn','var(--pri)',d.mainMatch.inn1);html+=innBlockHTML('Main Match • 2nd Inn','var(--pri)',d.mainMatch.inn2)}
+  (d.soHistory||[]).forEach(so=>{html+=innBlockHTML(`Super Over #${so.soNum} • 1st Inn`,'var(--org)',so.inn1);html+=innBlockHTML(`Super Over #${so.soNum} • 2nd Inn`,'var(--org)',so.inn2)});
+  const curLabel=d.soCount>0?`Super Over #${d.soCount} • ${r.innings===2?'2nd':'1st'} Inn`:`${d.batTeam||'Current'} Innings`;
+  if(d.firstInn)html+=innBlockHTML(d.soCount>0?`Super Over #${d.soCount} • 1st Inn`:'1st Innings','var(--org)',d.firstInn);
+  html+=innBlockHTML(curLabel,'var(--acc)',{team:d.batTeam||'',runs:r.runs,wickets:r.wickets,overs:r.overs,batters:d.batters,batOrder:d.batOrder,bowlers:d.bowlers,extras:d.extras,fow:d.fow});
+  $('hmBody').innerHTML=html;
+  const hc=(d.comm||[]).slice().reverse();
+  $('hmCommBox').innerHTML=hc.length?hc.map(c=>`<div class="comm-item"><span class="comm-ov">${c.ov}</span><span class="comm-badge ${c.c||''}">${c.l}</span><span class="comm-txt">${cLang==='hi'?c.hi:c.en}</span></div>`).join(''):'<p style="font-size:.8rem;color:var(--mut)">No commentary saved for this match.</p>';
+  $('hmCommBox').classList.add('hide');$('hmCommBtn').textContent='🎙️ Show Commentary';
+  $('hMod').classList.remove('hide');
+}
+
+function clip(txt,msg){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>alert(msg)).catch(()=>prompt('Copy this:',txt));else prompt('Copy this:',txt)}
+function copyJSON(){if(!activeHist)return;clip(JSON.stringify(activeHist,null,2),'Match JSON copied!')}
+async function importJSON(){
+  if(!isAdmin)return alert('Pehle Admin Login kar le!');
+  const raw=prompt('Yahan copied Match JSON paste kar:');
+  if(!raw)return;
+  try{
+    const r=JSON.parse(raw);
+    const row={match_no:r.match_no||'1',match_title:r.match_title||'Imported Match',innings:r.innings||1,target:r.target||0,runs:r.runs||0,wickets:r.wickets||0,overs:r.overs||'0.0',result_text:r.result_text||'Completed',details:r.details||{}};
+    if(sb){const {error}=await sb.from('match_history').insert([row]);if(error)return alert('Error: '+error.message);pull();alert('Purana match history mein add ho gaya!')}
+    else{H.unshift({...row,id:Date.now(),created_at:new Date().toISOString()});localStorage.setItem('gpl_hist',JSON.stringify(H));draw();alert('Match locally add ho gaya!')}
+  }catch(e){alert('JSON format sahi nahi hai! Dobara Copy karke paste kar.')}
+}
+function copyLink(){if(!activeHist)return;clip(`${location.origin}${location.pathname}?match=${activeHist.id}`,'Shareable Match Link copied!')}
+function copyWA(){
+  if(!activeHist)return;const r=activeHist,d=r.details||{};
+  const topBat=Object.entries(d.batters||{}).sort((a,b)=>b[1].r-a[1].r)[0];
+  const topBwl=Object.entries(d.bowlers||{}).sort((a,b)=>b[1].w-a[1].w||a[1].r-b[1].r)[0];
+  const lines=[
+    `🏏 *${d.tournament||'Cricket Match'} — Match #${r.match_no||'-'}*`,
+    `*${r.match_title}*`,
+    d.firstInn?`1st Inn (${d.firstInn.team}): ${d.firstInn.runs}/${d.firstInn.wickets} (${d.firstInn.overs} ov)`:'',
+    `${d.batTeam||'Score'}: *${r.runs}/${r.wickets}* (${r.overs} ov)`,
+    `🏆 *${r.result_text||'Completed'}*`,
+    d.potm?`🏅 POTM: ${d.potm}`:'',
+    topBat?`⭐ Top Batter: ${topBat[0]} ${topBat[1].r}(${topBat[1].b})`:'',
+    topBwl?`🎯 Top Bowler: ${topBwl[0]} ${topBwl[1].w}/${topBwl[1].r}`:'',
+    `🔗 Full Scorecard: ${location.origin}${location.pathname}?match=${r.id}`
+  ].filter(Boolean).join('\n');
+  clip(lines,'WhatsApp Summary copied!');
+}
+
+async function delHist(id,ev){if(ev)ev.stopPropagation();if(!confirm('Delete this match from history?'))return;if(sb){await sb.from('match_history').delete().eq('id',id);pull()}else{H=H.filter(r=>r.id!==id);localStorage.setItem('gpl_hist',JSON.stringify(H));draw()}}
+
+function setChip(c){hChip=c;drawHist()}
+function drawHist(){
+  const q=($('hSearch')?.value||'').trim().toLowerCase();
+  const tourns=[...new Set(H.map(r=>(r.details?.tournament||'').trim()).filter(Boolean))];
+  const chips=['ALL','SO',...tourns];if(!chips.includes(hChip))hChip='ALL';
+  $('hChips').innerHTML=chips.map(c=>`<button class="chip ${hChip===c?'active':''}" onclick="setChip('${c.replace(/'/g,"\\'")}')">${c==='ALL'?'All':c==='SO'?'🔥 Super Over':c}</button>`).join('');
+  const list=H.map((r,idx)=>({r,idx})).filter(({r})=>{
+    const d=r.details||{};
+    if(hChip==='SO'&&!(d.soCount>0))return false;
+    if(hChip!=='ALL'&&hChip!=='SO'&&(d.tournament||'').trim()!==hChip)return false;
+    if(!q)return true;
+    const blob=[r.match_no,r.match_title,r.result_text,d.tournament,d.potm,d.batTeam,d.bowlTeam,...Object.keys(d.batters||{}),...Object.keys(d.bowlers||{})].join(' ').toLowerCase();
+    return blob.includes(q);
+  });
+  $('histCount').textContent=`(${list.length} of ${H.length})`;
+  $('histT').innerHTML=`<tr><th>Match</th><th>Score</th><th>Result</th>${isAdmin?'<th></th>':''}</tr>`+
+    (list.map(({r,idx})=>`<tr class="hrow" onclick="openHist(${idx})"><td><b>#${r.match_no||'-'}</b> ${r.match_title}${r.details?.tournament?`<br><small style="color:var(--pri);font-weight:700">${r.details.tournament}</small>`:''}<br><small style="color:var(--acc);font-weight:700">View scorecard →</small></td><td><b>${r.runs}/${r.wickets}</b><br><small>${r.overs} ov</small></td><td>${r.result_text||'-'}</td>${isAdmin?`<td><button class="btn br sm" onclick="delHist(${r.id},event)">✕</button></td>`:''}</tr>`).join('')||'<tr><td colspan="4">No matching matches found</td></tr>');
+}
+
+function draw(){
+  const x=S.state||blankState(),isSO=(x.soCount||0)>0,ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
+  const tOv=S.total_overs||10,maxBalls=tOv*6,leftBalls=Math.max(0,maxBalls-S.balls);
+  const crr=S.balls>0?((S.runs/S.balls)*6).toFixed(2):'0.00';
+  $('mNoTxt').textContent=`${x.tournament?x.tournament+' • ':''}Match #${x.matchNo||'1'}${isSO?` • SUPER OVER #${x.soCount}`:''}`;
+  $('batTeamBig').textContent=`${(x.batTeam||'Team A').toUpperCase()} BATTING`;
+  $('mTitle').textContent=S.match_title;
+  $('tossTxt').textContent=x.toss||'';$('tossTxt').classList.toggle('hide',!x.toss);
+  $('rRun').textContent=S.runs;$('rWkt').textContent=S.wickets;$('rOv').textContent=ov;$('rTOv').textContent=tOv;
+  $('rInn').textContent=x.innings===2?'2nd':'1st';
+  let rrStr=`CRR: ${crr}`;
+  if(x.innings===1&&S.balls>0&&!x.isFinal&&!isSO){
+    const proj=Math.round((S.runs/S.balls)*maxBalls);
+    rrStr+=`  •  Projected: ${proj}`;
+  }
+  if(x.innings===2&&x.target>0&&!x.isFinal){
+    const need=Math.max(0,x.target-S.runs);
+    const rrr=leftBalls>0?((need/leftBalls)*6).toFixed(2):'0.00';rrStr+=`  •  RRR: ${rrr}`;
+    $('tgtBox').textContent=`Target ${x.target} • Need ${need} run${need===1?'':'s'} in ${leftBalls} ball${leftBalls===1?'':'s'}`;
+    $('tgtBox').classList.remove('hide');
+  }else $('tgtBox').classList.add('hide');
+  $('rrTxt').textContent=rrStr;
+
+  if(x.isFinal&&x.winnerMsg){$('winText').textContent=x.winnerMsg;$('winBox').classList.remove('hide')}else $('winBox').classList.add('hide');
+  if(isAdmin&&x.isTied){$('soBtn').textContent=`🔥 Start Super Over #${(x.soCount||0)+1} (1 Over)`;$('soBtnWrap').classList.remove('hide')}else $('soBtnWrap').classList.add('hide');
+    $('stPill').classList.toggle('hide',!!x.isFinal);$('finPill').classList.toggle('hide',!x.isFinal);
+  $('ppPill').classList.toggle('hide',!!x.isFinal||Math.floor(S.balls/6)>=(S.powerplay_overs||3)||isSO);
+  $('doPill').classList.toggle('hide',!!x.isFinal||isSO||tOv<5||leftBalls>18||leftBalls===0);
+  $('fhPill').classList.toggle('hide',!S.is_free_hit||!!x.isFinal);
+  $('soPill').textContent=isSO?`🔥 SUPER OVER #${x.soCount}`:'🔥 SUPER OVER';$('soPill').classList.toggle('hide',!isSO);
+  $('creaseTxt').textContent=`🏏 ★ ${x.striker||'-'} | ${x.nonStriker||'-'}  •  ⚾ ${x.bowler||'-'}`;
+  $('bHist').innerHTML=(S.history||[]).slice(-15).map(b=>`<div class="b ${b.w?'w':b.e?'e':b.l==='4'?'f':b.l==='6'?'s':''}">${b.l}</div>`).join('');
+  if(!x.isFinal&&S.balls>0){
+    $('partBar').innerHTML=`<span>🤝 Partnership: <b>${x.partR||0} (${x.partB||0})</b></span><span>${x.striker} & ${x.nonStriker}</span>`;
+    $('partBar').classList.remove('hide');
+  }else $('partBar').classList.add('hide');
+  $('batT').innerHTML=batHTML(x.batters,x.extras,x.striker,x.isFinal,x.batOrder);
+  $('bowlT').innerHTML=bowlHTML(x.bowlers,x.bowler,x.isFinal);
+  if(x.fow?.length){$('fowTxt').innerHTML=`<b>Fall of Wickets:</b> ${x.fow.join(', ')}`;$('fowTxt').classList.remove('hide')}else $('fowTxt').classList.add('hide');
+  if(x.firstInn){
+    const f=x.firstInn;$('inn1Sub').textContent=`(${f.team}: ${f.runs}/${f.wickets}, ${f.overs} ov)`;
+    $('inn1Bat').innerHTML=batHTML(f.batters,f.extras,'',true,f.batOrder);$('inn1Bowl').innerHTML=bowlHTML(f.bowlers,'',true);
+    $('inn1Fow').innerHTML=f.fow?.length?`<b>Fall of Wickets:</b> ${f.fow.join(', ')}`:'';$('inn1Card').classList.remove('hide');
+  }else $('inn1Card').classList.add('hide');
+  drawAdminMode();drawComm();drawHist();
+}
+
+updateVoiceBtn();setDeliv('Normal');setZone('Any');setLang(cLang);authUI();pull();
+</script>
+</body>
+</html>
+  
