@@ -463,10 +463,11 @@ function speak(txt){
 function speakCorrection(){
   const raw=S.state?.comm||[];
   const ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
+  const ovVoice = ov.endsWith('.0') ? `in ${parseInt(ov, 10)} over` : `${ov} overs`;
   const x=S.state||blankState();
   const latestTxt=raw.length?(cLang==='hi'?raw[raw.length-1].hi:raw[raw.length-1].en):'';
-  const msgEN=`Sorry for the confusion! Corrected update: Score is ${S.runs} for ${S.wickets} after ${ov} overs. ${latestTxt}`;
-  const msgHI=`Maaf kijiye, galti se purana update chala gaya tha! Sahi score hai ${S.runs} run, ${S.wickets} wicket, ${ov} overs ke baad. ${latestTxt}`;
+  const msgEN=`Sorry for the confusion! Corrected update: Score is ${S.runs} for ${S.wickets} after ${ovVoice}. ${latestTxt}`;
+  const msgHI=`Maaf kijiye, galti se purana update chala gaya tha! Sahi score hai ${S.runs} run, ${S.wickets} wicket, ${ovVoice} ke baad. ${latestTxt}`;
   addAlert('FIX',msgEN,msgHI);
   pendingSorry=true;
   push();
@@ -1543,6 +1544,32 @@ function draw(){
   $('batT').innerHTML=batHTML(x.batters,x.extras,x.striker,x.isFinal,x.batOrder);
   $('bowlT').innerHTML=bowlHTML(x.bowlers,x.bowler,x.isFinal);
   if(x.fow?.length){$('fowTxt').innerHTML=`<b>Fall of Wickets:</b> ${x.fow.join(', ')}`;$('fowTxt').classList.remove('hide')}else $('fowTxt').classList.add('hide');
+   // Over-wise score summary calculate & show
+  const histArr = Array.isArray(S.history) ? S.history : (Array.isArray(x.balls) ? x.balls : []);
+  if (histArr.length > 0) {
+    let ovList = [];
+    let legal = 0, ovRuns = 0, ovWkts = 0, totR = 0, totW = 0, ovNo = 1;
+    histArr.forEach(bl => {
+      const r = Number(bl.r ?? bl.runs ?? 0) + Number(bl.extra || 0);
+      ovRuns += r; totR += r;
+      if (bl.w || bl.wicket) { ovWkts++; totW++; }
+      const isExtraBall = bl.e === 'wd' || bl.e === 'nb' || bl.isWide || bl.isNoBall;
+      if (!isExtraBall) legal++;
+      if (legal === 6) {
+        ovList.push(`Ov ${ovNo}: ${ovRuns}r${ovWkts ? ' ('+ovWkts+'w)' : ''} → ${totR}/${totW}`);
+        ovNo++; legal = 0; ovRuns = 0; ovWkts = 0;
+      }
+    });
+    if (legal > 0) ovList.push(`Ov ${ovNo}: ${ovRuns}r${ovWkts ? ' ('+ovWkts+'w)' : ''} → ${totR}/${totW}`);
+    let ovBox = $('ovSumTxt');
+    if (!ovBox && $('fowTxt')) {
+      ovBox = document.createElement('div');
+      ovBox.id = 'ovSumTxt';
+      ovBox.style.cssText = 'margin-top:6px;font-size:.75rem;color:#334155;line-height:1.5';
+      $('fowTxt').parentNode.appendChild(ovBox);
+    }
+    if (ovBox) ovBox.innerHTML = '<b>Over-by-Over:</b> ' + ovList.join(' | ');
+  }
   if(x.firstInn){
     const f=x.firstInn;$('inn1Sub').textContent=`(${f.team}: ${f.runs}/${f.wickets}, ${f.overs} ov)`;
     $('inn1Bat').innerHTML=batHTML(f.batters,f.extras,'',true,f.batOrder);$('inn1Bowl').innerHTML=bowlHTML(f.bowlers,'',true);
