@@ -91,29 +91,63 @@
       </div>
       <details style="margin:6px 0 8px;background:#f8fafc;border:1px solid var(--bdr);border-radius:8px;padding:8px">
   <summary style="font-size:.8rem;font-weight:800;color:var(--pri);cursor:pointer">🎨 50 Themes & Full Color Palette (Live for All)</summary>
-  <label style="display:block;margin-top:6px">Full Page Layout (Live for All):</label>
+    <label style="display:block;margin-top:6px">15 Full Page Layouts (Mobile + Desktop):</label>
   <div class="chips" style="margin-top:4px">
     <button type="button" class="chip" id="ly_classic" onclick="setLayout('classic')">Classic</button>
     <button type="button" class="chip" id="ly_tvgrid" onclick="setLayout('tvgrid')">TV Grid</button>
-    <button type="button" class="chip" id="ly_stadium" onclick="setLayout('stadium')">Stadium Split</button>
-    <button type="button" class="chip" id="ly_compact" onclick="setLayout('compact')">Compact Ticker</button>
+    <button type="button" class="chip" id="ly_stadium" onclick="setLayout('stadium')">Stadium</button>
+    <button type="button" class="chip" id="ly_compact" onclick="setLayout('compact')">Compact</button>
     <button type="button" class="chip" id="ly_dashboard" onclick="setLayout('dashboard')">Dashboard</button>
-    <button type="button" class="chip" id="ly_cinema" onclick="setLayout('cinema')">Cinema Focus</button>
+    <button type="button" class="chip" id="ly_cinema" onclick="setLayout('cinema')">Cinema</button>
     <button type="button" class="chip" id="ly_magazine" onclick="setLayout('magazine')">Magazine</button>
-    <button type="button" class="chip" id="ly_scorefirst" onclick="setLayout('scorefirst')">Scorecard First</button>
+    <button type="button" class="chip" id="ly_scorefirst" onclick="setLayout('scorefirst')">Score First</button>
     <button type="button" class="chip" id="ly_splithero" onclick="setLayout('splithero')">Split Hero</button>
     <button type="button" class="chip" id="ly_ultrawide" onclick="setLayout('ultrawide')">Ultra Wide</button>
+    <button type="button" class="chip" id="ly_commfirst" onclick="setLayout('commfirst')">Comm First</button>
+    <button type="button" class="chip" id="ly_bowlfirst" onclick="setLayout('bowlfirst')">Bowl First</button>
+    <button type="button" class="chip" id="ly_twocolall" onclick="setLayout('twocolall')">2-Col All</button>
+    <button type="button" class="chip" id="ly_heroflip" onclick="setLayout('heroflip')">Hero Bottom</button>
+    <button type="button" class="chip" id="ly_stickyhero" onclick="setLayout('stickyhero')">Sticky Hero</button>
   </div>
 
-  <label style="display:block;margin-top:6px">Design / Card Style (Live for All):</label>
+  <label style="display:block;margin-top:6px">15 Card / Surface Designs:</label>
   <div class="chips" style="margin-top:4px">
     <button type="button" class="chip" id="ds_classic" onclick="setDesign('classic')">Classic</button>
     <button type="button" class="chip" id="ds_glass" onclick="setDesign('glass')">Glass</button>
-    <button type="button" class="chip" id="ds_neon" onclick="setDesign('neon')">Neon Glow</button>
-    <button type="button" class="chip" id="ds_sharp" onclick="setDesign('sharp')">Sharp Esports</button>
-    <button type="button" class="chip" id="ds_broadcast" onclick="setDesign('broadcast')">Broadcast TV</button>
+    <button type="button" class="chip" id="ds_neon" onclick="setDesign('neon')">Neon</button>
+    <button type="button" class="chip" id="ds_sharp" onclick="setDesign('sharp')">Sharp</button>
+    <button type="button" class="chip" id="ds_broadcast" onclick="setDesign('broadcast')">Broadcast</button>
     <button type="button" class="chip" id="ds_soft" onclick="setDesign('soft')">Soft Pill</button>
+    <button type="button" class="chip" id="ds_brutal" onclick="setDesign('brutal')">Brutal</button>
+    <button type="button" class="chip" id="ds_outlined" onclick="setDesign('outlined')">Outlined</button>
+    <button type="button" class="chip" id="ds_gradientcard" onclick="setDesign('gradientcard')">Gradient</button>
+    <button type="button" class="chip" id="ds_stripe" onclick="setDesign('stripe')">Stripe</button>
+    <button type="button" class="chip" id="ds_elevated" onclick="setDesign('elevated')">Elevated</button>
+    <button type="button" class="chip" id="ds_ribbon" onclick="setDesign('ribbon')">Ribbon</button>
+    <button type="button" class="chip" id="ds_minimal" onclick="setDesign('minimal')">Minimal</button>
+    <button type="button" class="chip" id="ds_frame" onclick="setDesign('frame')">Frame</button>
+    <button type="button" class="chip" id="ds_cyber" onclick="setDesign('cyber')">Cyber Cut</button>
   </div>
+
+  <label style="display:block;margin-top:6px">15 Text / Badge / Button Styles:</label>
+  <div class="chips" style="margin-top:4px">
+    <button type="button" class="chip" id="ft_default" onclick="setFontStyle('default')">Default</button>
+    <button type="button" class="chip" id="ft_mono" onclick="setFontStyle('mono')">Mono</button>
+    <button type="button" class="chip" id="ft_caps" onclick="setFontStyle('caps')">ALL CAPS</button>
+    <button type="button" class="chip" id="ft_tight" onclick="setFontStyle('tight')">Tight</button>
+    <button type="button" class="chip" id="ft_wide" onclick="setFontStyle('wide')">Wide</button>
+    <button type="button" class="chip" id="ft_italic" onclick="setFontStyle('italic')">Italic</button>
+    <button type="button" class="chip" id="ft_pillbtn" onclick="setFontStyle('pillbtn')">Pill Btns</button>
+    <button type="button" class="chip" id="ft_bigscore" onclick="setFontStyle('bigscore')">Big Score</button>
+    <button type="button" class="chip" id="ft_micro" onclick="setFontStyle('micro')">Compact Txt</button>
+    <button type="button" class="chip" id="ft_boldall" onclick="setFontStyle('boldall')">All Bold</button>
+    <button type="button" class="chip" id="ft_serif" onclick="setFontStyle('serif')">Serif</button>
+    <button type="button" class="chip" id="ft_glowtxt" onclick="setFontStyle('glowtxt')">Glow Text</button>
+    <button type="button" class="chip" id="ft_badgebox" onclick="setFontStyle('badgebox')">Box Badges</button>
+    <button type="button" class="chip" id="ft_underhdr" onclick="setFontStyle('underhdr')">Underline</button>
+    <button type="button" class="chip" id="ft_centerhdr" onclick="setFontStyle('centerhdr')">Center Hdr</button>
+  </div>
+        
         
   <label style="display:block;margin-top:6px">50 Ready-Made Style Themes (1-Click Apply):</label>
   <div id="theme50Grid" class="tgrid"></div>
@@ -1426,10 +1460,13 @@ function applyTheme(th){
   if($('tGold')&&th.gold)$('tGold').value=th.gold;
   const st=th.style||'classic';
   document.body.setAttribute('data-style',st);
-  ['classic','glass','neon','sharp','broadcast','soft'].forEach(k=>$('ds_'+k)?.classList.toggle('active',st===k));
+  ['classic','glass','neon','sharp','broadcast','soft','brutal','outlined','gradientcard','stripe','elevated','ribbon','minimal','frame','cyber'].forEach(k=>$('ds_'+k)?.classList.toggle('active',st===k));
   const ly=th.layout||'classic';
   document.body.setAttribute('data-layout',ly);
-  ['classic','tvgrid','stadium','compact','dashboard','cinema','magazine','scorefirst','splithero','ultrawide'].forEach(k=>$('ly_'+k)?.classList.toggle('active',ly===k));
+  ['classic','tvgrid','stadium','compact','dashboard','cinema','magazine','scorefirst','splithero','ultrawide','commfirst','bowlfirst','twocolall','heroflip','stickyhero'].forEach(k=>$('ly_'+k)?.classList.toggle('active',ly===k));
+  const ft=th.font||'default';
+  document.body.setAttribute('data-font',ft);
+  ['default','mono','caps','tight','wide','italic','pillbtn','bigscore','micro','boldall','serif','glowtxt','badgebox','underhdr','centerhdr'].forEach(k=>$('ft_'+k)?.classList.toggle('active',ft===k));
 }
 function setDesign(st){
   if(!S.state.theme)S.state.theme={pri:$('tPri')?.value||'#0f4c75',acc:$('tAcc')?.value||'#00a896',gold:$('tGold')?.value||'#f59e0b'};
@@ -1443,6 +1480,12 @@ function setLayout(ly){
   applyTheme(S.state.theme);
   push();
 }
+function setFontStyle(ft){
+  if(!S.state.theme)S.state.theme={pri:$('tPri')?.value||'#0f4c75',acc:$('tAcc')?.value||'#00a896',gold:$('tGold')?.value||'#f59e0b'};
+  S.state.theme.font=ft;
+  applyTheme(S.state.theme);
+  push();
+}
 function setThemePreset(pri,acc,gold){
   if($('tPri'))$('tPri').value=pri;
   if($('tAcc'))$('tAcc').value=acc;
@@ -1452,10 +1495,12 @@ function setThemePreset(pri,acc,gold){
 function saveTheme(){
   const curStyle=S.state.theme?.style||'classic';
   const curLayout=S.state.theme?.layout||'classic';
-  S.state.theme={pri:$('tPri').value,acc:$('tAcc').value,gold:$('tGold').value,style:curStyle,layout:curLayout};
+  const curFont=S.state.theme?.font||'default';
+  S.state.theme={pri:$('tPri').value,acc:$('tAcc').value,gold:$('tGold').value,style:curStyle,layout:curLayout,font:curFont};
   applyTheme(S.state.theme);
   push();
-}
+    }
+  
   
   
 function draw(){
