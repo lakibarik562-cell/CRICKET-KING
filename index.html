@@ -91,7 +91,30 @@
       </div>
       <details style="margin:6px 0 8px;background:#f8fafc;border:1px solid var(--bdr);border-radius:8px;padding:8px">
   <summary style="font-size:.8rem;font-weight:800;color:var(--pri);cursor:pointer">🎨 50 Themes & Full Color Palette (Live for All)</summary>
+  <label style="display:block;margin-top:6px">Full Page Layout (Live for All):</label>
+  <div class="chips" style="margin-top:4px">
+    <button type="button" class="chip" id="ly_classic" onclick="setLayout('classic')">Classic</button>
+    <button type="button" class="chip" id="ly_tvgrid" onclick="setLayout('tvgrid')">TV Grid</button>
+    <button type="button" class="chip" id="ly_stadium" onclick="setLayout('stadium')">Stadium Split</button>
+    <button type="button" class="chip" id="ly_compact" onclick="setLayout('compact')">Compact Ticker</button>
+    <button type="button" class="chip" id="ly_dashboard" onclick="setLayout('dashboard')">Dashboard</button>
+    <button type="button" class="chip" id="ly_cinema" onclick="setLayout('cinema')">Cinema Focus</button>
+    <button type="button" class="chip" id="ly_magazine" onclick="setLayout('magazine')">Magazine</button>
+    <button type="button" class="chip" id="ly_scorefirst" onclick="setLayout('scorefirst')">Scorecard First</button>
+    <button type="button" class="chip" id="ly_splithero" onclick="setLayout('splithero')">Split Hero</button>
+    <button type="button" class="chip" id="ly_ultrawide" onclick="setLayout('ultrawide')">Ultra Wide</button>
+  </div>
 
+  <label style="display:block;margin-top:6px">Design / Card Style (Live for All):</label>
+  <div class="chips" style="margin-top:4px">
+    <button type="button" class="chip" id="ds_classic" onclick="setDesign('classic')">Classic</button>
+    <button type="button" class="chip" id="ds_glass" onclick="setDesign('glass')">Glass</button>
+    <button type="button" class="chip" id="ds_neon" onclick="setDesign('neon')">Neon Glow</button>
+    <button type="button" class="chip" id="ds_sharp" onclick="setDesign('sharp')">Sharp Esports</button>
+    <button type="button" class="chip" id="ds_broadcast" onclick="setDesign('broadcast')">Broadcast TV</button>
+    <button type="button" class="chip" id="ds_soft" onclick="setDesign('soft')">Soft Pill</button>
+  </div>
+        
   <label style="display:block;margin-top:6px">50 Ready-Made Style Themes (1-Click Apply):</label>
   <div id="theme50Grid" class="tgrid"></div>
 
@@ -1401,6 +1424,24 @@ function applyTheme(th){
   if($('tPri')&&th.pri)$('tPri').value=th.pri;
   if($('tAcc')&&th.acc)$('tAcc').value=th.acc;
   if($('tGold')&&th.gold)$('tGold').value=th.gold;
+  const st=th.style||'classic';
+  document.body.setAttribute('data-style',st);
+  ['classic','glass','neon','sharp','broadcast','soft'].forEach(k=>$('ds_'+k)?.classList.toggle('active',st===k));
+  const ly=th.layout||'classic';
+  document.body.setAttribute('data-layout',ly);
+  ['classic','tvgrid','stadium','compact','dashboard','cinema','magazine','scorefirst','splithero','ultrawide'].forEach(k=>$('ly_'+k)?.classList.toggle('active',ly===k));
+}
+function setDesign(st){
+  if(!S.state.theme)S.state.theme={pri:$('tPri')?.value||'#0f4c75',acc:$('tAcc')?.value||'#00a896',gold:$('tGold')?.value||'#f59e0b'};
+  S.state.theme.style=st;
+  applyTheme(S.state.theme);
+  push();
+}
+function setLayout(ly){
+  if(!S.state.theme)S.state.theme={pri:$('tPri')?.value||'#0f4c75',acc:$('tAcc')?.value||'#00a896',gold:$('tGold')?.value||'#f59e0b'};
+  S.state.theme.layout=ly;
+  applyTheme(S.state.theme);
+  push();
 }
 function setThemePreset(pri,acc,gold){
   if($('tPri'))$('tPri').value=pri;
@@ -1409,10 +1450,13 @@ function setThemePreset(pri,acc,gold){
   saveTheme();
 }
 function saveTheme(){
-  S.state.theme={pri:$('tPri').value,acc:$('tAcc').value,gold:$('tGold').value};
+  const curStyle=S.state.theme?.style||'classic';
+  const curLayout=S.state.theme?.layout||'classic';
+  S.state.theme={pri:$('tPri').value,acc:$('tAcc').value,gold:$('tGold').value,style:curStyle,layout:curLayout};
   applyTheme(S.state.theme);
   push();
 }
+  
   
 function draw(){
   const x=S.state||blankState(),isSO=(x.soCount||0)>0,ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
