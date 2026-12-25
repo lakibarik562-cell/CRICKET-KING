@@ -103,6 +103,7 @@ body.is-admin #commCard{order:5}
     </div>
   </div>
   <div class="hdr-r">
+    <span id="statBadge" class="vbtn" style="background:rgba(15,23,42,.35);cursor:default">👁 0 Live • 0 Visits</span>
     <button class="vbtn" id="voiceBtn" onclick="toggleVoice()" title="Live Voice Commentary">🔇 Voice</button>
     <div class="lang-tgl" title="Commentary Language">
       <button id="langEN" class="active" onclick="setLang('en')">EN</button>
@@ -1448,8 +1449,37 @@ function draw(){
   }else $('inn1Card').classList.add('hide');
   drawAdminMode();drawComm();drawHist();
 }
+  async function initStats(){
+  if(!sb)return;
+  const badge=$('statBadge');
+  let liveCount=0,totalCount=0;
+  const render=()=>{if(badge)badge.textContent=`👁 ${liveCount} Live • ${totalCount} Visits`};
 
-updateVoiceBtn();setDeliv('Normal');setZone('Any');setLang(cLang);authUI();pull();
+  try{
+    if(!isAdmin&&!sessionStorage.getItem('gpl_visited')){
+      const {data}=await sb.rpc('increment_visits');
+      if(typeof data==='number')totalCount=data;
+      sessionStorage.setItem('gpl_visited','1');
+    }else{
+      const {data}=await sb.from('site_stats').select('total_visits').eq('id',1).maybeSingle();
+      if(data)totalCount=data.total_visits||0;
+    }
+  }catch(e){}
+  render();
+
+  try{
+    const ch=sb.channel('gpl-live-viewers',{config:{presence:{key:'v-'+Math.random().toString(36).slice(2,9)}}});
+    ch.on('presence',{event:'sync'},()=>{
+      liveCount=Object.keys(ch.presenceState()).length;
+      render();
+    }).subscribe(async(st)=>{
+      if(st==='SUBSCRIBED'&&!isAdmin){
+        await ch.track({t:Date.now()});
+      }
+    });
+  }catch(e){}
+  }
+  updateVoiceBtn();setDeliv('Normal');setZone('Any');setLang(cLang);authUI();pull();initStats();
 </script>
 </body>
 </html>
