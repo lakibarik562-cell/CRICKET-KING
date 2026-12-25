@@ -1,107 +1,101 @@
-// fx.js — Live Broadcast Animations, Rolling Score Counter & Event Popups
+// fx.js — Pure Broadcast Text FX right beside the live score (No background box/plate)
 (function () {
-  // Inject CSS for smooth slide/fade/glow FX
   const css = `
-    #fxLayer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding-top: 14vh;
-      overflow: hidden;
+    #rRun, #rWkt {
+      display: inline-block;
     }
-    .fx-toast {
+    .fx-inline-wrap {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 10px;
+      vertical-align: middle;
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 12px 24px;
-      border-radius: 16px;
+      min-width: 10px;
+      min-height: 1.2em;
+      pointer-events: none;
+    }
+    .fx-txt {
+      display: inline-block;
+      background: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
       font-weight: 900;
-      letter-spacing: 1px;
-      color: #fff;
-      text-align: center;
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      animation: fxSlideFade 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      animation: fxInOut 2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .fx-run {
-      background: linear-gradient(135deg, var(--pri, #0f4c75), var(--acc, #00a896));
-      font-size: 2rem;
+    .fx-t-run {
+      font-size: 1.55rem;
+      color: #a7f3d0;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.45);
     }
-    .fx-four {
-      background: linear-gradient(135deg, #0284c7, #06b6d4);
-      border: 2px solid #bae6fd;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.75);
-      font-size: 2.3rem;
+    .fx-t-four {
+      font-size: 1.75rem;
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56,189,248,0.95), 0 0 24px rgba(14,165,233,0.75), 0 2px 8px rgba(0,0,0,0.5);
     }
-    .fx-six {
-      background: linear-gradient(135deg, #b45309, #f59e0b);
-      border: 2px solid #fef08a;
-      box-shadow: 0 0 32px rgba(250, 204, 21, 0.85);
-      font-size: 2.5rem;
+    .fx-t-six {
+      font-size: 1.85rem;
+      color: #fde047;
+      text-shadow: 0 0 14px rgba(250,204,21,0.95), 0 0 28px rgba(245,158,11,0.85), 0 2px 8px rgba(0,0,0,0.5);
     }
-    .fx-wicket {
-      background: linear-gradient(135deg, #991b1b, #ef4444);
-      border: 2px solid #fecaca;
-      box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
-      font-size: 2.2rem;
+    .fx-t-wkt {
+      font-size: 1.7rem;
+      color: #ff6b6b;
+      text-shadow: 0 0 14px rgba(239,68,68,0.95), 0 0 26px rgba(185,28,28,0.8), 0 2px 8px rgba(0,0,0,0.5);
     }
-    .fx-info {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--gold, #f59e0b);
+    .fx-t-info {
       font-size: 1.05rem;
-      padding: 9px 18px;
-      margin-top: 8px;
-      animation: fxSlideFade 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      color: #fef08a;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.65);
+      animation: fxInOut 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .fx-sub {
-      font-size: 0.9rem;
-      font-weight: 700;
-      opacity: 0.95;
-      letter-spacing: 0.4px;
-    }
-    @keyframes fxSlideFade {
-      0%   { opacity: 0; transform: translateX(48px) scale(0.92); }
-      15%  { opacity: 1; transform: translateX(0) scale(1.03); }
-      75%  { opacity: 1; transform: translateX(0) scale(1); }
-      100% { opacity: 0; transform: translateX(-48px) scale(0.94); }
-    }
-    .fx-roll {
-      transition: transform 0.25s ease;
+    @keyframes fxInOut {
+      0%   { opacity: 0; transform: translateX(18px) scale(0.92); }
+      18%  { opacity: 1; transform: translateX(0) scale(1.04); }
+      72%  { opacity: 1; transform: translateX(0) scale(1); }
+      100% { opacity: 0; transform: translateX(-14px) scale(0.95); }
     }
   `;
   const st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
 
-  // Create overlay container
-  function getLayer() {
-    let el = document.getElementById('fxLayer');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'fxLayer';
-      document.body.appendChild(el);
-    }
-    return el;
+  // Put transparent inline container right beside the score (#rRun / #rWkt)
+  function getInlineSlot() {
+    let slot = document.getElementById('fxInlineSlot');
+    if (slot) return slot;
+    const scoreEl = document.querySelector('.score') || document.getElementById('rRun')?.parentElement;
+    if (!scoreEl) return null;
+    slot = document.createElement('span');
+    slot.id = 'fxInlineSlot';
+    slot.className = 'fx-inline-wrap';
+    scoreEl.appendChild(slot);
+    return slot;
   }
 
-  function showToast(html, cls, delayMs = 0) {
+  let fxQueue = [];
+  let fxBusy = false;
+
+  function playNext() {
+    if (fxBusy || !fxQueue.length) return;
+    const slot = getInlineSlot();
+    if (!slot) { fxQueue = []; return; }
+    fxBusy = true;
+    const { text, cls, dur } = fxQueue.shift();
+    slot.innerHTML = `<span class="fx-txt ${cls}">${text}</span>`;
     setTimeout(() => {
-      const layer = getLayer();
-      const t = document.createElement('div');
-      t.className = `fx-toast ${cls}`;
-      t.innerHTML = html;
-      layer.appendChild(t);
-      setTimeout(() => t.remove(), cls === 'fx-info' ? 2300 : 2000);
-    }, delayMs);
+      slot.innerHTML = '';
+      fxBusy = false;
+      playNext();
+    }, dur);
+  }
+
+  function queueFX(text, cls, dur = 2050) {
+    fxQueue.push({ text, cls, dur });
+    playNext();
   }
 
   // Smooth rolling score counter (e.g. 18 -> 19 -> 20 -> 21 -> 22 -> 23 -> 24)
@@ -117,10 +111,9 @@
     }
     if (target === displayedRuns) return;
     clearInterval(rollTimer);
-    const start = displayedRuns;
-    const diff = target - start;
+    const diff = target - displayedRuns;
     const stepMs = Math.max(45, Math.min(110, 420 / diff));
-    let cur = start;
+    let cur = displayedRuns;
     rollTimer = setInterval(() => {
       cur++;
       displayedRuns = cur;
@@ -129,7 +122,6 @@
     }, stepMs);
   }
 
-  // State tracker to detect changes automatically
   let prev = null;
   const _origDraw = window.draw;
   if (typeof _origDraw === 'function') {
@@ -146,72 +138,61 @@
       const curBowl = (x.bowler || '').trim();
       const curBalls = Number(S.balls || 0);
 
-      // Compute bowler overs count (how many overs this bowler has started/bowled)
       let bowlerOverNum = 1;
       if (curBowl && Array.isArray(x.bowlers)) {
         const bObj = x.bowlers.find(b => b && b.name === curBowl);
-        if (bObj && bObj.balls) {
-          bowlerOverNum = Math.floor(bObj.balls / 6) + 1;
-        }
+        if (bObj && bObj.balls) bowlerOverNum = Math.floor(bObj.balls / 6) + 1;
       }
 
-      // First render: just save baseline without popping alerts
       if (!prev) {
         prev = { runs: curRuns, wkt: curWkt, str: curStr, nstr: curNStr, bowl: curBowl, balls: curBalls, inn: x.innings };
         displayedRuns = curRuns;
         return;
       }
 
-      // Innings switch or reset
       if (x.innings !== prev.inn || (curRuns < prev.runs && curBalls <= prev.balls)) {
         prev = { runs: curRuns, wkt: curWkt, str: curStr, nstr: curNStr, bowl: curBowl, balls: curBalls, inn: x.innings };
         animateRuns(curRuns);
         return;
       }
 
-      // Animate main score rolling counter
       animateRuns(curRuns);
 
       const dRuns = curRuns - prev.runs;
       const dWkt = curWkt - prev.wkt;
 
-      // 1. Wicket event
       if (dWkt > 0) {
-        showToast(`<div>WICKET! 😢</div>`, 'fx-wicket', 0);
-        // Find who got out (whichever previous batter is no longer at crease)
+        queueFX('WICKET! 😢', 'fx-t-wkt', 1900);
         let outName = '';
         if (prev.str && prev.str !== curStr && prev.str !== curNStr) outName = prev.str;
         else if (prev.nstr && prev.nstr !== curStr && prev.nstr !== curNStr) outName = prev.nstr;
         if (outName) {
-          showToast(`<div class="fx-sub">${outName} gone 😔</div>`, 'fx-info', 700);
+          queueFX(`${outName} gone`, 'fx-t-info', 2100);
         }
       } else if (dRuns === 4) {
-        showToast(`<div>+4 FOUR! 🎉</div>`, 'fx-four', 0);
+        queueFX('+4 FOUR! 🎉', 'fx-t-four', 2000);
       } else if (dRuns === 6) {
-        showToast(`<div>+6 SIX! 🔥🎉</div>`, 'fx-six', 0);
-      } else if (dRuns > 0 && dRuns <= 3) {
-        showToast(`<div>+${dRuns}</div>`, 'fx-run', 0);
+        queueFX('+6 SIX! 🔥', 'fx-t-six', 2100);
       } else if (dRuns > 0) {
-        showToast(`<div>+${dRuns}</div>`, 'fx-run', 0);
+        queueFX(`+${dRuns}`, 'fx-t-run', 1400);
       }
 
-      // 2. New Batter coming in
       const newBat =
         (curStr && curStr !== prev.str && curStr !== prev.nstr) ? curStr :
         (curNStr && curNStr !== prev.str && curNStr !== prev.nstr) ? curNStr : '';
       if (newBat && prev.balls > 0) {
-        const delay = dWkt > 0 ? 1500 : 300;
-        showToast(`<div class="fx-sub">🏏 Batsman ${newBat} comes in</div>`, 'fx-info', delay);
+        queueFX(`${newBat} comes in`, 'fx-t-info', 2100);
       }
 
-      // 3. New Bowler or Returning Bowler over
       if (curBowl && curBowl !== prev.bowl && prev.balls > 0) {
         const ord = bowlerOverNum === 2 ? '2nd' : bowlerOverNum === 3 ? '3rd' : bowlerOverNum === 1 ? '' : `${bowlerOverNum}th`;
-        const msg = ord ? `🎯 ${curBowl} ${ord} over comes` : `🎯 ${curBowl} comes`;
-        showToast(`<div class="fx-sub">${msg}</div>`, 'fx-info', 400);
+        const msg = ord ? `${curBowl} ${ord} over` : `${curBowl} comes`;
+        queueFX(msg, 'fx-t-info', 2100);
       }
 
       prev = { runs: curRuns, wkt: curWkt, str: curStr, nstr: curNStr, bowl: curBowl, balls: curBalls, inn: x.innings };
     };
   }
 })();
+
+      
