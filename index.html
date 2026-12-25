@@ -386,16 +386,83 @@ function playSFX(type){
     });
   }catch(e){}
 }
+let cachedVoices=[];
+function loadVoices(){try{cachedVoices=speechSynthesis.getVoices()||[]}catch(e){}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+
+function pickBestVoice(lang){
+  if(!cachedVoices.length)loadVoices();
+  const isHi=lang==='hi';
+  const pool=cachedVoices.filter(v=>isHi?v.lang.startsWith('hi'):(v.lang==='en-IN'||v.lang.startsWith('en')));
+  if(!pool.length)return null;
+
+  /* Female voices ko skip karke sirf Male voice choose karne ka filter */
+  const femaleRe=/female|woman|girl|lekha|kalpana|swara|heera|neerja|veena|samantha|victoria|karen|zira|aria|jenny|sonia|natasha|tessa|fiona/i;
+  const maleOnly=pool.filter(v=>!femaleRe.test(v.name));
+  const list=maleOnly.length?maleOnly:pool;
+
+  return list.find(v=>/male|man|rishi|prabhat|madhur|david|mark|alex|daniel|george|ravi/i.test(v.name)&&v.lang.startsWith(isHi?'hi':'en-IN'))
+      || list.find(v=>/male|man|rishi|prabhat|madhur|david|mark|alex|daniel|george|ravi/i.test(v.name))
+      || list.find(v=>/google|natural|enhanced/i.test(v.name))
+      || list[0];
+}
+
+function speakPart(text,rate,pitch,vol,voice,onEnd){
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=cLang==='hi'?'hi-IN':'en-IN';
+  if(voice)u.voice=voice;
+  u.rate=rate;u.pitch=pitch;u.volume=vol;
+  if(onEnd)u.onend=onEnd;
+  speechSynthesis.speak(u);
+}
+
 function speak(txt){
   if(!voiceOn||!('speechSynthesis' in window)||!txt)return;
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(txt.replace(/[\[\]🎉🎊🏆🔥⭐💯🎯⚡]/g,' '));
-    u.lang=cLang==='hi'?'hi-IN':'en-IN';
-    u.rate=1.03;u.pitch=1.0;
-    speechSynthesis.speak(u);
+    const clean=txt.replace(/[\[\]🎉🎊🏆🔥⭐💯🎯⚡]/g,' ').trim();
+    const v=pickBestVoice(cLang);
+    const isHi=cLang==='hi';
+
+    /* Event detection for TV-style reactions + dynamic pitch/speed */
+    const isHT=/hat-trick|chhakkon ki/i.test(clean);
+    const isSix=/\bsix\b|chhakka|maximum|out of the park/i.test(clean);
+    const isFour=/\bfour\b|chaukka|boundary/i.test(clean);
+    const isWkt=/\bout\b|bowled|stumped|run out|wicket/i.test(clean);
+    const isDot=/dot ball|no run|koi run nahi|miss|beat|beaten|chook/i.test(clean);
+
+    let hook='',hookRate=1.08,hookPitch=0.92,hookVol=1.0,pauseMs=220;
+    let bodyRate=1.05,bodyPitch=0.88,bodyVol=1.0;
+
+    if(isHT){
+      hook=pickNoRepeat('hkHT',isHi?['Oh my goodness!','Adbhut!','Kya baat hai!','Unbelievable!']:['OH MY GOODNESS!','INCREDIBLE!','STOP EVERYTHING!','UNBELIEVABLE!']);
+      hookRate=1.18;hookPitch=1.02;pauseMs=260;bodyRate=1.15;bodyPitch=0.95;
+    }else if(isSix){
+      hook=pickNoRepeat('hk6',isHi?['Waah!','Oho!','Kya shot!','Boom!','Zabardast!','Arre baap re!']:['WOW!','BOOM!','OH WHAT A HIT!','MASSIVE!','OH YES!','BANG!']);
+      hookRate=1.15;hookPitch=0.98;pauseMs=230;bodyRate=1.12;bodyPitch=0.93;
+    }else if(isFour){
+      hook=pickNoRepeat('hk4',isHi?['Wah!','Sunder!','Kamaal!','Badiya!','Kya timing!']:['SHOT!','SUPERB!','CRACKING!','OH LOVELY!','BRILLIANT!']);
+      hookRate=1.12;hookPitch=0.94;pauseMs=200;bodyRate=1.09;bodyPitch=0.90;
+    }else if(isWkt){
+      hook=pickNoRepeat('hkW',isHi?['Out!','Arre gaya!','Bada jhatka!','Oh ho!','Stumps ud gaye!']:['GONE!','OH NO!','BIG WICKET!','OUT!','WHAT A BALL!']);
+      hookRate=1.14;hookPitch=0.86;pauseMs=260;bodyRate=1.06;bodyPitch=0.84;
+    }else if(isDot){
+      hook=pickNoRepeat('hkD',isHi?['Oh, just miss!','Arre bal bal bache!','Achi ball!','Tight ball!']:['Oh, just missed!','Ooh, close!','Good ball!','Beaten!']);
+      hookRate=0.95;hookPitch=0.82;hookVol=0.85;pauseMs=180;bodyRate=0.98;bodyPitch=0.82;bodyVol=0.9;
+    }
+
+    if(hook){
+      speakPart(hook,hookRate,hookPitch,hookVol,v,()=>{
+        setTimeout(()=>{
+          if(voiceOn)speakPart(clean,bodyRate,bodyPitch,bodyVol,v);
+        },pauseMs);
+      });
+    }else{
+      speakPart(clean,bodyRate,bodyPitch,bodyVol,v);
+    }
   }catch(e){}
-}
+    }
+  
 function speakCorrection(){
   const raw=S.state?.comm||[];
   const ov=`${Math.floor(S.balls/6)}.${S.balls%6}`;
