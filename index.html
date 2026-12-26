@@ -1348,16 +1348,20 @@ function openHist(idx){
 }
 
 function clip(txt,msg){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>alert(msg)).catch(()=>prompt('Copy this:',txt));else prompt('Copy this:',txt)}
-function copyJSON(){if(!activeHist)return;clip(JSON.stringify(activeHist,null,2),'Match JSON copied!')}function copyJSON(){if(!activeHist)return;clip(JSON.stringify(activeHist),'Match JSON copied!')}
+function copyJSON(){if(!activeHist)return;clip(JSON.stringify(activeHist),'Match JSON copied!')}
 async function importJSON(){
   if(!isAdmin)return alert('Pehle Admin Login kar le!');
-  const raw=prompt('Yahan copied Match JSON paste kar:');
+  let raw='';
+  try{raw=await navigator.clipboard.readText();}catch(e){}
+  if(!raw||!raw.trim().startsWith('{')){
+    raw=prompt('Yahan copied Match JSON paste kar:');
+  }
   if(!raw)return;
   try{
     const r=JSON.parse(raw);
     const row={match_no:r.match_no||'1',match_title:r.match_title||'Imported Match',innings:r.innings||1,target:r.target||0,runs:r.runs||0,wickets:r.wickets||0,overs:r.overs||'0.0',result_text:r.result_text||'Completed',details:r.details||{}};
-    if(sb){const {error}=await sb.from('match_history').insert([row]);if(error)return alert('Error: '+error.message);pull();alert('Purana match history mein add ho gaya!')}
-    else{H.unshift({...row,id:Date.now(),created_at:new Date().toISOString()});localStorage.setItem('gpl_hist',JSON.stringify(H));draw();alert('Match locally add ho gaya!')}
+    if(sb){const {error}=await sb.from('match_history').insert([row]);if(error)return alert('Error: '+error.message);pull();}
+    else{H.unshift({...row,id:Date.now(),created_at:new Date().toISOString()});localStorage.setItem('gpl_hist',JSON.stringify(H));drawHist();}
   }catch(e){alert('JSON format sahi nahi hai! Dobara Copy karke paste kar.')}
 }
 function copyLink(){if(!activeHist)return;clip(`${location.origin}${location.pathname}?match=${activeHist.id}`,'Shareable Match Link copied!')}
