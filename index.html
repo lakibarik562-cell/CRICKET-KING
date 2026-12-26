@@ -367,7 +367,7 @@ function pickNoRepeat(key,arr){
 /* Built-in Audio Chimes (Web Audio API) + Voice Commentary */
 let audioCtx=null;
 function playSFX(type){
-  if(!voiceOn)return;
+  if(window.sfxOn===false)return;
   try{
     if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended')audioCtx.resume();
