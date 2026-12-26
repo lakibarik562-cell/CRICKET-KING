@@ -1228,7 +1228,13 @@ function confirmW(){
     S.runs+=rn;x.batters[strikerName].r+=rn;x.bowlers[bwl].r+=rn;x.overRuns=(x.overRuns||0)+rn;
   }
 
-  x.batters[outName].o=tp+(hlp?` (${hlp})`:'');
+x.batters[outName].o = (()=>{
+  const t = (tp||'').toLowerCase();
+  if(t.includes('caught')) return `${tp}<br>c ${hlp||'fielder'} b ${bwl}`;
+  if(t.includes('stump')) return `${tp}<br>st ${hlp||'keeper'} b ${bwl}`;
+  if(t.includes('run')) return `${tp}<br>r ${hlp||'fielder'} b ${bwl}`;
+  return `${tp}<br>b ${bwl}`;
+})();
   x.bowlers[bwl].b++;x.streak6=0;
   if(tp!=='Run Out'){x.bowlers[bwl].w++;x.streakW=(x.streakW||0)+1}else x.streakW=0;
   x.fow.push(`${S.wickets}-${S.runs} (${outName}, ${Math.floor(S.balls/6)}.${S.balls%6})`);
