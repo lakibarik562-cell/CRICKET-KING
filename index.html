@@ -1337,6 +1337,25 @@ function toggleHistComm(){
 }
 function openHist(idx){
   const r=H[idx];if(!r)return;activeHist=r;const d=r.details||{};
+  // Auto-fill bowler/fielder in OLD saved matches from commentary
+if(d.comm && d.batters){
+  d.comm.filter(c=>c.c==='w' && c.en).forEach(c=>{
+    const txt = c.en;
+    for(const name in d.batters){
+      if(!d.batters[name].o || d.batters[name].o.includes(' b ')) continue;
+      if(txt.includes(name)){
+        let m;
+        if(m = txt.match(/Caught by ([^!]+)! ([^ ]+) gets/)){
+          d.batters[name].o = `Caught<br>c ${m[1].trim()} b ${m[2].trim()}`;
+        } else if(m = txt.match(/BOWLED! ([^ ]+) shatters/)){
+          d.batters[name].o = `Bowled<br>b ${m[1].trim()}`;
+        } else if(m = txt.match(/Caught! ([^ ]+) gets/)){
+          d.batters[name].o = `Caught<br>c fielder b ${m[1].trim()}`;
+        }
+      }
+    }
+  });
+}
   $('hmTitle').textContent=`${d.tournament?d.tournament+' • ':''}#${r.match_no||'-'} ${r.match_title}`;
   $('hmSub').textContent=`${r.result_text||''}${d.toss?' • '+d.toss:''}`;
   $('hmPotm').textContent=d.potm?`🏅 Player of the Match: ${d.potm}`:'';
