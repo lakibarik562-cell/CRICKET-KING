@@ -1348,7 +1348,7 @@ function openHist(idx){
 }
 
 function clip(txt,msg){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>alert(msg)).catch(()=>prompt('Copy this:',txt));else prompt('Copy this:',txt)}
-function copyJSON(){if(!activeHist)return;clip(JSON.stringify(activeHist,null,2),'Match JSON copied!')}
+function copyJSON(){if(!activeHist)return;clip(JSON.stringify(activeHist,null,2),'Match JSON copied!')}function copyJSON(){if(!activeHist)return;clip(JSON.stringify(activeHist),'Match JSON copied!')}
 async function importJSON(){
   if(!isAdmin)return alert('Pehle Admin Login kar le!');
   const raw=prompt('Yahan copied Match JSON paste kar:');
