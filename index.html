@@ -76,6 +76,19 @@
     <div id="setupSec">
       <div class="grid">
         <div><label>Tournament Name</label><input id="eTourn" placeholder="e.g. GPL Season 3"></div>
+<div><label>Venue (Optional)</label><input id="eVenue" placeholder="e.g. Barabati Ground"></div>
+<div><label>Match No</label><input id="eNo" value="1"></div>
+<div><label>Match Type</label>
+  <select id="eMatchType">
+    <option value="League">League</option>
+    <option value="Quarter Final">Quarter Final</option>
+    <option value="Semi Final">Semi Final</option>
+    <option value="Grand Finale">Grand Finale</option>
+  </select>
+</div>
+<div style="grid-column:1/-1"><label>Batting Team Playing XI (comma separated, optional)</label><input id="eBatXI" placeholder="Rahul, Badal, Tukun, ..."></div>
+<div style="grid-column:1/-1"><label>Bowling Team Playing XI (comma separated, optional)</label><input id="eBowlXI" placeholder="Dipu, Suman, ..."></div>
+        <div><label>Tournament Name</label><input id="eTourn" placeholder="e.g. GPL Season 3"></div>
         <div><label>Match No</label><input id="eNo" value="1"></div>
         <div><label>Batting Team</label><input id="eBat" placeholder="Team A"></div>
         <div><label>Bowling Team</label><input id="eBowl" placeholder="Team B"></div>
@@ -350,6 +363,7 @@ let pendingSorry=false;
 let mode='NORM',deliv='Normal',zone='Any',hChip='ALL',activeHist=null,urlOpened=false,showSetupManual=false;
 const lastPick={};
 const DELIVS=['Normal','Yorker','Good Length','Full Length','Short Ball','Bouncer','Slower','Full Toss','Spin/Turn'];
+const SHOTS=['Normal / Skip','Uppercut','Cut','Drive','Full Drive','Inside Out','Flick','Pull','Hook','Sweep','Paddle Sweep','Slog Sweep','Supla Shot'];
 const ZONES=['Any','Cover','Mid-Off','Mid-On','Mid-Wicket','Square Leg','Fine Leg','Point','Third Man','Long-Off','Long-On','Straight'];
 
 const blankState=()=>({tournament:'',matchNo:'1',baseMatchNo:'1',batTeam:'Team A',bowlTeam:'Team B',toss:'',innings:1,target:0,isFinal:false,isTied:false,soCount:0,winnerMsg:'',striker:'Batter 1',nonStriker:'Batter 2',bowler:'Bowler 1',batters:{},batOrder:[],bowlers:{},extras:{wd:0,nb:0,lb:0,b:0},fow:[],overRuns:0,lastOverRuns:0,streakW:0,streak6:0,over6:0,partR:0,partB:0,firstInn:null,mainMatch:null,soHistory:[],comm:[],undo:[]});
@@ -1641,7 +1655,7 @@ function draw(){
 </script>
   <script src="public-theme.js"></script>
   <script src="fx.js?v=2"></script>
-  <script src="audio-ui.js?v=4"></script>
+  <script src="audio-ui.js?v=5"></script>
 </body>
 </html>
   
