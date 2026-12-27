@@ -17,7 +17,7 @@
   const st = document.createElement('style');
   st.textContent = `
     #voiceBtn, #langEN, #langHI { display: none !important; }
-        #delivChips, #zoneChips { display: none !important; }
+    #delivChips, #zoneChips { display: none !important; }
     #delivChips::before, #zoneChips::before { display: none !important; }
     .ck-clock-pill {
       display: inline-block; margin-top: 8px; padding: 4px 10px;
