@@ -17,6 +17,8 @@
   const st = document.createElement('style');
   st.textContent = `
     #voiceBtn, #langEN, #langHI { display: none !important; }
+        #delivChips, #zoneChips { display: none !important; }
+    #delivChips::before, #zoneChips::before { display: none !important; }
     .ck-clock-pill {
       display: inline-block; margin-top: 8px; padding: 4px 10px;
       border-radius: 999px; background: rgba(15,23,42,0.45);
@@ -331,7 +333,7 @@
       }
     }
 
-    // 1-Line Ball Type -> Field Region -> Shot Type Bar (Admin box ke andar)
+        // 1-Line Ball Type -> Field Region -> Shot Type Bar (NORMAL/WIDE ke neeche)
     const adm = document.getElementById('admBox');
     if (adm && !document.getElementById('ckFlowBar')) {
       const fbar = document.createElement('div');
@@ -344,8 +346,26 @@
         <span class="ck-farrow">➔</span>
         <button type="button" id="ckChipShot" class="ck-fchip" onclick="ckPickShot()">Shot: Select</button>
       `;
-      const liveSec = document.getElementById('liveSec') || adm;
-      liveSec.insertBefore(fbar, liveSec.firstChild);
+
+      // Purani lambi Delivery Type & Shot/Fielding Area lines aur unke labels hide karo
+      adm.querySelectorAll('label').forEach(lbl => {
+        const txt = lbl.textContent.toLowerCase();
+        if (txt.includes('delivery type') || txt.includes('fielding area')) {
+          lbl.style.display = 'none';
+        }
+      });
+
+      const oldDeliv = document.getElementById('delivChips');
+      if (oldDeliv && oldDeliv.parentNode) {
+        oldDeliv.parentNode.insertBefore(fbar, oldDeliv);
+        oldDeliv.style.display = 'none';
+      } else {
+        const liveSec = document.getElementById('liveSec') || adm;
+        liveSec.appendChild(fbar);
+      }
+
+      const oldZone = document.getElementById('zoneChips');
+      if (oldZone) oldZone.style.display = 'none';
     }
 
     if (!document.getElementById('ckLangModal')) {
