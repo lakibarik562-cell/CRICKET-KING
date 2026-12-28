@@ -8,7 +8,7 @@
   const SHOTS_LIST = [
     'Normal / Skip', 'Uppercut', 'Cut', 'Drive', 'Full Drive',
     'Inside Out', 'Flick', 'Pull', 'Hook', 'Sweep',
-    'Paddle Sweep', 'Slog Sweep', 'Supla Shot'
+    'Paddle Sweep', 'Slog Sweep','Helicopter', 'Supla Shot','Nataraj Shot','Unbelievable Stylish Shot'
   ];
 
   try { if (typeof voiceOn !== 'undefined') voiceOn = false; } catch (e) {}
