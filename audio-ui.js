@@ -9,7 +9,7 @@
     'Normal / Skip', 'Uppercut', 'Cut', 'Drive', 'Full Drive',
     'Inside Out', 'Flick', 'Pull', 'Hook', 'Sweep',
     'Paddle Sweep', 'Slog Sweep', 'Helicopter', 'Supla Shot',
-    'Nataraj Shot', 'Unbelievable Stylish Shot'
+    'Nataraj Shot', 'Scoop','Unbelievable Stylish Shot'
   ];
 
   try { if (typeof voiceOn !== 'undefined') voiceOn = false; } catch (e) {}
@@ -167,6 +167,44 @@
     } catch (e) { alert('Restore karne mein error aaya.'); }
   };
 
+    // Save Setup & Live Hero + History mein Venue & Match Type dikhana
+  function syncVenueAndType() {
+    const vEl = document.getElementById('eVenue');
+    const tEl = document.getElementById('eMatchType');
+    if (typeof S !== 'undefined' && S && S.state) {
+      if (vEl && vEl.value.trim()) S.state.venue = vEl.value.trim();
+      if (tEl && tEl.value) S.state.matchType = tEl.value;
+    }
+  }
+
+  function renderVenueInHero() {
+    try {
+      const el = document.getElementById('mNoTxt');
+      if (!el || typeof S === 'undefined' || !S || !S.state) return;
+      const mt = S.state.matchType ? ` • ${S.state.matchType}` : '';
+      const vn = S.state.venue ? ` • 📍 ${S.state.venue}` : '';
+      const base = el.textContent.split(' • 📍')[0].split(' • League')[0].split(' • Quarter Final')[0].split(' • Semi Final')[0].split(' • Grand Finale')[0];
+      if ((mt || vn) && !el.textContent.includes(S.state.venue || S.state.matchType)) {
+        el.textContent = base + mt + vn;
+      }
+    } catch (e) {}
+  }
+
+  function hookSaveSetup() {
+    if (typeof window.saveSetup === 'function' && !window.saveSetup._ckWrapped) {
+      const orig = window.saveSetup;
+      const wrapped = function () {
+        syncVenueAndType();
+        const res = orig.apply(this, arguments);
+        syncVenueAndType();
+        setTimeout(renderVenueInHero, 100);
+        return res;
+      };
+      wrapped._ckWrapped = true;
+      window.saveSetup = wrapped;
+    }
+  }
+
   function hookHistoryModal() {
     if (typeof window.openHist !== 'function' || window.openHist._ckWrapped) return;
     const orig = window.openHist;
@@ -176,9 +214,16 @@
         const sub = document.getElementById('hmSub');
         const r = (typeof H !== 'undefined') ? H[idx] : null;
         if (sub && r) {
-          const started = (r.details && r.details.startedAt) ? r.details.startedAt : (r.created_at ? fmtDateTime(new Date(r.created_at)) : '');
+          const det = r.details || {};
+          const started = det.startedAt ? det.startedAt : (r.created_at ? fmtDateTime(new Date(r.created_at)) : '');
           if (started && !sub.textContent.includes('Started:')) {
             sub.textContent += (sub.textContent ? ' • ' : '') + '🕒 Started: ' + started;
+          }
+          if (det.matchType && !sub.textContent.includes(det.matchType)) {
+            sub.textContent += ' • 🏆 ' + det.matchType;
+          }
+          if (det.venue && !sub.textContent.includes(det.venue)) {
+            sub.textContent += ' • 📍 ' + det.venue;
           }
         }
       } catch (e) {}
@@ -186,6 +231,7 @@
     wrapped._ckWrapped = true;
     window.openHist = wrapped;
   }
+  
 
   function renderFlowChips() {
     const dBtn = document.getElementById('ckChipDeliv');
@@ -406,6 +452,8 @@
         autoBackup();
         hookReset();
         hookGenComm();
+        hookSaveSetup();
+        renderVenueInHero();
       }, 1000);
     }
   }
