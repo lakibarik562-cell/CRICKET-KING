@@ -332,8 +332,7 @@
         hero.appendChild(bar);
       }
     }
-
-        // 1-Line Ball Type -> Field Region -> Shot Type Bar (NORMAL/WIDE ke neeche)
+    // 1-Line Ball -> Region -> Shot Bar (Runs buttons ke theek upar)
     const adm = document.getElementById('admBox');
     if (adm && !document.getElementById('ckFlowBar')) {
       const fbar = document.createElement('div');
@@ -347,14 +346,32 @@
         <button type="button" id="ckChipShot" class="ck-fchip" onclick="ckPickShot()">Shot: Select</button>
       `;
 
-      // Purani lambi Delivery Type & Shot/Fielding Area lines aur unke labels hide karo
+      // 1. Purane Delivery Type & Fielding Area labels aur lines hide karo
       adm.querySelectorAll('label').forEach(lbl => {
         const txt = lbl.textContent.toLowerCase();
-        if (txt.includes('delivery type') || txt.includes('fielding area')) {
+        if (txt.includes('delivery type') || txt.includes('fielding area') || txt.includes('shot /')) {
           lbl.style.display = 'none';
         }
       });
+      adm.querySelectorAll('button[onclick*="setDeliv"], button[onclick*="setZone"]').forEach(btn => {
+        const row = btn.closest('.chips, div');
+        if (row && row.id !== 'ckFlowBar' && row.id !== 'admBox') {
+          row.style.display = 'none';
+        }
+      });
 
+      // 2. Bar ko custom commentary note / Runs buttons ke theek upar rakho
+      const noteInput = adm.querySelector('input[placeholder*="commentary" i]');
+      const runBtn = adm.querySelector('button[onclick*="addRun"], button[onclick*="score("]');
+      if (noteInput) {
+        noteInput.parentNode.insertBefore(fbar, noteInput);
+      } else if (runBtn) {
+        const runRow = runBtn.closest('.grid, div');
+        if (runRow && runRow.parentNode) runRow.parentNode.insertBefore(fbar, runRow);
+      } else {
+        adm.appendChild(fbar);
+      }
+    }   
       const oldDeliv = document.getElementById('delivChips');
       if (oldDeliv && oldDeliv.parentNode) {
         oldDeliv.parentNode.insertBefore(fbar, oldDeliv);
