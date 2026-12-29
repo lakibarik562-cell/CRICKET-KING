@@ -204,6 +204,31 @@
       window.saveSetup = wrapped;
     }
   }
+    // 2nd innings mein bhi Venue & Match Type bachao + false Restore button roko
+  function hookStart2nd() {
+    if (typeof window.start2nd === 'function' && !window.start2nd._ckWrapped) {
+      const orig = window.start2nd;
+      const wrapped = function () {
+        syncVenueAndType();
+        const savedVenue = (typeof S !== 'undefined' && S && S.state) ? S.state.venue : '';
+        const savedType = (typeof S !== 'undefined' && S && S.state) ? S.state.matchType : '';
+        const res = orig.apply(this, arguments);
+        // 2nd innings ke naye state mein wapas daal do
+        if (typeof S !== 'undefined' && S && S.state) {
+          if (savedVenue) S.state.venue = savedVenue;
+          if (savedType) S.state.matchType = savedType;
+        }
+        // Backup clear karo taaki 2nd innings mein yellow Restore button na aaye
+        localStorage.removeItem(BAK_KEY);
+        updateRestoreBtn();
+        setTimeout(renderVenueInHero, 100);
+        return res;
+      };
+      wrapped._ckWrapped = true;
+      window.start2nd = wrapped;
+    }
+  }
+  
     function hookSaveHistory() {
     if (typeof window.saveHistory === 'function' && !window.saveHistory._ckWrapped) {
       const orig = window.saveHistory;
@@ -467,6 +492,7 @@
         hookSaveSetup();
         renderVenueInHero();
          hookSaveHistory();
+         hookStart2nd();
       }, 1000);
     }
   }
