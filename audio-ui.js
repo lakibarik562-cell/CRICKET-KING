@@ -204,7 +204,19 @@
       window.saveSetup = wrapped;
     }
   }
-
+    function hookSaveHistory() {
+    if (typeof window.saveHistory === 'function' && !window.saveHistory._ckWrapped) {
+      const orig = window.saveHistory;
+      const wrapped = function () {
+        syncVenueAndType();
+        const res = orig.apply(this, arguments);
+        return res;
+      };
+      wrapped._ckWrapped = true;
+      window.saveHistory = wrapped;
+    }
+    }
+  
   function hookHistoryModal() {
     if (typeof window.openHist !== 'function' || window.openHist._ckWrapped) return;
     const orig = window.openHist;
@@ -454,6 +466,7 @@
         hookGenComm();
         hookSaveSetup();
         renderVenueInHero();
+         hookSaveHistory();
       }, 1000);
     }
   }
