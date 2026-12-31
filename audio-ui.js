@@ -80,6 +80,44 @@
       background: var(--pri, #0f4c75); color: #fff; border-color: var(--pri, #0f4c75);
     }
   `;
+      .ck-delay-banner {
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff; text-align: center;
+      box-shadow: 0 6px 18px rgba(234,88,12,0.35);
+    }
+    .ck-delay-reason {
+      font-size: 0.95rem; font-weight: 900; letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .ck-delay-sub {
+      font-size: 0.72rem; font-weight: 800; opacity: 0.95; margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+    .ck-delay-time {
+      font-size: 1.35rem; font-weight: 900; margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ck-delay-box {
+      margin: 10px 0; padding: 10px; border-radius: 10px;
+      background: #fff7ed; border: 1px solid #fdba74;
+    }
+    .ck-delay-box label {
+      display: block; font-size: 0.75rem; font-weight: 800;
+      color: #9a3412; margin-bottom: 4px;
+    }
+    .ck-delay-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ck-delay-row input {
+      flex: 1; min-width: 110px; padding: 7px 9px; border-radius: 8px;
+      border: 1px solid #fdba74; font-size: 0.82rem; background: #fff;
+    }
+    .ck-delay-row button {
+      border: none; border-radius: 8px; padding: 7px 12px;
+      font-size: 0.78rem; font-weight: 800; cursor: pointer; color: #fff;
+    }
+    .ck-d-start { background: #ea580c; }
+    .ck-d-clear { background: #475569; }
+    
   document.head.appendChild(st);
 
   function fmtDateTime(d) {
@@ -385,7 +423,87 @@
     updateUI();
     if (typeof speak === 'function') speak(l === 'hi' ? 'Hindi commentary chalu ho gayi hai' : 'English commentary is now on');
   };
+  // ---------- Match Delay / Resume Countdown Timer ----------
+  const DELAY_KEY = 'ck_match_delay';
 
+  window.ckStartDelay = function () {
+    const rEl = document.getElementById('ckDelayReasonInput');
+    const mEl = document.getElementById('ckDelayMinsInput');
+    const reason = (rEl && rEl.value.trim()) ? rEl.value.trim() : 'MATCH DELAY';
+    const mins = parseFloat(mEl ? mEl.value : '0');
+    if (!mins || mins <= 0) return alert('Duration (minutes) daal, jaise 30');
+    const endAt = Date.now() + Math.round(mins * 60 * 1000);
+    localStorage.setItem(DELAY_KEY, JSON.stringify({ reason, endAt }));
+    renderDelayBanner();
+  };
+
+  window.ckClearDelay = function () {
+    localStorage.removeItem(DELAY_KEY);
+    renderDelayBanner();
+  };
+
+  function renderDelayBanner() {
+    const banner = document.getElementById('ckDelayBanner');
+    if (!banner) return;
+    try {
+      const raw = localStorage.getItem(DELAY_KEY);
+      if (!raw) { banner.style.display = 'none'; return; }
+      const d = JSON.parse(raw);
+      if (!d || !d.endAt) { banner.style.display = 'none'; return; }
+      const diff = d.endAt - Date.now();
+      banner.style.display = 'block';
+      if (diff <= 0) {
+        banner.innerHTML = `
+          <div class="ck-delay-reason">${d.reason.toUpperCase()}</div>
+          <div class="ck-delay-sub">MATCH WILL RESUME</div>
+          <div class="ck-delay-time">ANYTIME NOW</div>
+        `;
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      const tStr = hrs > 0
+        ? `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`
+        : `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+      banner.innerHTML = `
+        <div class="ck-delay-reason">${d.reason.toUpperCase()}</div>
+        <div class="ck-delay-sub">MATCH WILL BE RESUME IN</div>
+        <div class="ck-delay-time">⏱ ${tStr}</div>
+      `;
+    } catch (e) { banner.style.display = 'none'; }
+  }
+
+  function mountDelayUI() {
+    const hero = document.querySelector('.hero') || document.getElementById('heroCard') || document.getElementById('rRun')?.closest('div');
+    if (hero && !document.getElementById('ckDelayBanner')) {
+      const b = document.createElement('div');
+      b.id = 'ckDelayBanner';
+      b.className = 'ck-delay-banner';
+      b.style.display = 'none';
+      hero.appendChild(b);
+    }
+
+    const setup = document.getElementById('setupSec');
+    if (setup && !document.getElementById('ckDelayBox')) {
+      const box = document.createElement('div');
+      box.id = 'ckDelayBox';
+      box.className = 'ck-delay-box';
+      box.innerHTML = `
+        <label>⏱ Delay / Break Timer (Live Scorecard par dikhega)</label>
+        <div class="ck-delay-row">
+          <input id="ckDelayReasonInput" placeholder="Reason (e.g. Drinks Break)">
+          <input id="ckDelayMinsInput" type="number" min="1" placeholder="Minutes (e.g. 30)">
+          <button type="button" class="ck-d-start" onclick="ckStartDelay()">Start</button>
+          <button type="button" class="ck-d-clear" onclick="ckClearDelay()">Stop</button>
+        </div>
+      `;
+      setup.appendChild(box);
+    }
+    renderDelayBanner();
+  }
+  
   function mount() {
     const hero = document.querySelector('.hero') || document.getElementById('heroCard') || document.getElementById('rRun')?.closest('div');
     if (hero) {
@@ -480,11 +598,13 @@
     hookHistoryModal();
     updateUI();
     updateClock();
+    mountDelayUI();
     lockStartTimeIfNeeded();
 
     if (!window._ckClockTimer) {
       window._ckClockTimer = setInterval(() => {
         updateClock();
+        renderDelayBanner();
         lockStartTimeIfNeeded();
         autoBackup();
         hookReset();
