@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket King • Live Auction & Registration</title>
+<style>
+  :root {
+    --pri: #0f4c75;
+    --acc: #00a896;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --txt: #0f172a;
+    --muted: #64748b;
+    --bdr: #cbd5e1;
+    --danger: #dc2626;
+    --warn: #d97706;
+    --ok: #16a34a;
+  }
+  [data-theme="sunset"] { --pri:#9a3412; --acc:#f97316; --bg:#fff7ed; }
+  [data-theme="royal"]  { --pri:#4c1d95; --acc:#8b5cf6; --bg:#f5f3ff; }
+  [data-theme="pitch"]  { --pri:#14532d; --acc:#16a34a; --bg:#f0fdf4; }
+  [data-theme="dark"]   { --pri:#0284c7; --acc:#14b8a6; --bg:#0f172a; --card:#1e293b; --txt:#f8fafc; --muted:#94a3b8; --bdr:#334155; }
+
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--txt); padding-bottom: 40px; }
+
+  header {
+    background: linear-gradient(135deg, var(--pri), var(--acc));
+    color: #fff; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.05rem; font-weight: 900; }
+  .h-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--bdr); border-radius: 14px;
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .btn {
+    border: none; border-radius: 10px; padding: 8px 12px; font-size: 0.8rem;
+    font-weight: 800; cursor: pointer; color: #fff; background: var(--pri);
+    display: inline-flex; align-items: center; gap: 5px; justify-content: center;
+  }
+  .btn.acc { background: var(--acc); }
+  .btn.ok { background: var(--ok); }
+  .btn.warn { background: var(--warn); }
+  .btn.red { background: var(--danger); }
+  .btn.gray { background: #475569; }
+  .btn.sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 8px; }
+  .btn.out { background: transparent; border: 1px solid #fff; color: #fff; }
+
+  .hero {
+    background: linear-gradient(135deg, var(--pri), #0f172a);
+    color: #fff; border-radius: 16px; padding: 16px; text-align: center;
+    position: relative;
+  }
+  .clock-pill {
+    display: inline-block; background: rgba(255,255,255,0.15);
+    padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; margin-bottom: 8px;
+  }
+  .delay-banner {
+    margin: 8px auto; padding: 8px 12px; border-radius: 12px;
+    background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+    max-width: 420px; display: none;
+  }
+  .delay-banner .rsn { font-weight: 900; font-size: 0.9rem; letter-spacing: 0.6px; text-transform: uppercase; }
+  .delay-banner .sub { font-size: 0.72rem; font-weight: 800; opacity: 0.95; }
+  .delay-banner .tm { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+  .p-stage {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 10px 0;
+  }
+  .p-photo {
+    width: 112px; height: 132px; border-radius: 12px; object-fit: cover;
+    background: #fff; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  }
+  .p-name { font-size: 1.35rem; font-weight: 900; margin: 0; }
+  .p-meta { font-size: 0.8rem; opacity: 0.9; }
+  .bid-box {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 12px; padding: 10px 18px; min-width: 240px; margin-top: 4px;
+  }
+  .bid-amt { font-size: 1.7rem; font-weight: 900; color: #fef08a; }
+  .bid-team { font-size: 0.86rem; font-weight: 800; color: #a7f3d0; }
+
+  .toolbar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .team-card {
+    border: 2px solid var(--bdr); border-radius: 12px; padding: 10px;
+    background: var(--card); cursor: pointer; transition: 0.15s;
+  }
+  .team-card.active { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(0,168,150,0.2); }
+  .t-head { display: flex; align-items: center; gap: 8px; }
+  .t-logo {
+    width: 34px; height: 34px; border-radius: 8px; object-fit: cover;
+    background: #fff; border: 1px solid var(--bdr);
+  }
+  .t-name { font-weight: 900; font-size: 0.88rem; }
+  .t-sub { font-size: 0.72rem; color: var(--muted); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media(max-width:560px){ .grid2 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 0.74rem; font-weight: 800; color: var(--muted); margin: 6px 0 3px; }
+  input, select, textarea {
+    width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--bdr);
+    background: var(--card); color: var(--txt); font-size: 0.84rem;
+  }
+  .red-warn { color: var(--danger); font-size: 0.72rem; font-weight: 800; margin-top: 3px; }
+  .age-pill {
+    display: inline-block; background: #e0f2fe; color: #0369a1;
+    padding: 3px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; margin-top: 4px;
+  }
+  .hide { display: none !important; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.68); z-index: 9999;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--card); color: var(--txt); border-radius: 16px;
+    padding: 16px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .modal h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
+  .list-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--bdr);
+    border-radius: 10px; margin-bottom: 6px;
+  }
+  .list-item img { width: 42px; height: 50px; border-radius: 7px; object-fit: cover; background: #fff; border: 1px solid var(--bdr); }
+  .badge { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #0f172a; }
+  .badge.sold { background: #bbf7d0; color: #166534; }
+  .badge.unsold { background: #fecaca; color: #991b1b; }
+  .crop-preview { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .crop-preview img { width: 64px; height: 78px; border-radius: 8px; border: 2px solid var(--bdr); background: #fff; object-fit: cover; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏏 CRICKET KING • AUCTION</h1>
+    <div id="userStatus" style="font-size:0.72rem;opacity:0.9;">Not logged in</div>
+  </div>
+  <div class="h-btns">
+    <a href="index.html" class="btn out sm" style="text-decoration:none;">← Scorecard</a>
+    <button class="btn out sm" onclick="openModal('themeModal')">🎨 Theme</button>
+    <button class="btn out sm" id="btnPlayerLogin" onclick="openModal('loginModal')">Player Login</button>
+    <button class="btn out sm" onclick="openRegModal()">+ Register</button>
+    <button class="btn red sm hide" id="btnLogout" onclick="logoutUser()">Logout</button>
+    <button class="btn warn sm" id="btnAdminToggle" onclick="toggleAdmin()">Admin</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- LIVE AUCTION STAGE -->
+  <div class="hero">
+    <div class="clock-pill" id="liveClock">🕒 --</div>
+    <div id="delayBanner" class="delay-banner">
+      <div class="rsn" id="dRsn">BREAK</div>
+      <div class="sub" id="dSub">AUCTION WILL RESUME IN</div>
+      <div class="tm" id="dTm">00:00</div>
+    </div>
+
+    <div class="p-stage" id="stageArea">
+      <img id="stPhoto" class="p-photo" src="" alt="Player" style="display:none;">
+      <h2 class="p-name" id="stName">No Player on Stage</h2>
+      <div class="p-meta" id="stMeta">Admin: Use Filter / Spin / Next to bring a player</div>
+      <div class="bid-box">
+        <div class="bid-amt" id="stBid">₹ 0</div>
+        <div class="bid-team" id="stLead">No bid yet</div>
+      </div>
+    </div>
+
+    <!-- Admin Controls -->
+    <div id="adminStageControls" class="hide">
+      <div class="toolbar">
+        <button class="btn ok sm" id="btnStartPause" onclick="toggleAuctionRun()">▶ Start Auction</button>
+        <button class="btn warn sm" onclick="openModal('timerModal')">⏱ Timer</button>
+        <button class="btn acc sm" onclick="openModal('filterModal')">🔍 Filter / Spin / Search</button>
+        <button class="btn sm" onclick="nextRandomPlayer()">🎲 Spin Random</button>
+        <button class="btn gray sm" onclick="openModal('playersModal')">👥 Players</button>
+        <button class="btn gray sm" onclick="openModal('teamsModal')">🛡️ Teams</button>
+        <button class="btn warn sm" onclick="undoAction()">↶ Undo</button>
+        <button class="btn red sm" onclick="resetAuctionPrompt()">⟲ Reset</button>
+      </div>
+
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn acc sm" onclick="bidPlus25()">+25% Bid</button>
+        <button class="btn sm" onclick="bidCustomStep()">+Custom Rate</button>
+        <input id="manualBidInput" type="number" placeholder="Direct Amount / Points" style="width:165px;padding:5px 8px;border-radius:8px;border:none;font-size:0.78rem;">
+        <button class="btn ok sm" onclick="setManualBid()">Set Price</button>
+      </div>
+
+      <div class="toolbar" style="margin-top:8px;">
+        <button class="btn ok" onclick="markSold()">✅ FINAL / SOLD</button>
+        <button class="btn red" onclick="markUnsold()">❌ UNSOLD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAMS PURSE & SELECTION -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+      <strong>🛡️ Teams (Tap a team during auction to assign bid)</strong>
+      <span style="font-size:0.75rem;color:var(--muted);" id="statsLine">0 Players • 0 Sold • 0 Unsold</span>
+    </div>
+    <div class="teams-grid" id="teamsGrid"></div>
+  </div>
+</div>
+
+<!-- REGISTRATION MODAL -->
+<div class="modal-bg" id="regModal">
+  <div class="modal">
+    <h3><span>Player Registration</span><button class="btn gray sm" onclick="closeModal('regModal')">✕</button></h3>
+    <form id="regForm" onsubmit="submitPlayer(event)">
+      <label>Full Name *</label>
+      <input id="pName" required placeholder="Enter full name">
+      <div id="dupWarn" class="red-warn hide">Already existed — add a nickname!</div>
+
+      <label>Passport Size Photo (Add a passport size photo or clear face-up photo only)</label>
+      <input type="file" id="pPhotoInput" accept="image/*" onchange="processPassportPhoto(this, 'regPreview', 'pPhotoData')">
+      <div class="crop-preview">
+        <img id="regPreview" alt="Preview" src="">
+        <div style="font-size:0.72rem;color:var(--muted);">Auto head-to-neck crop, white background & compressed clear image.</div>
+      </div>
+      <input type="hidden" id="pPhotoData">
+
+      <div class="grid2">
+        <div>
+          <label>Mobile Number *</label>
+          <input id="pMobile" type="tel" required placeholder="10-digit mobile">
+        </div>
+        <div>
+          <label>Gender *</label>
+          <select id="pGender" required>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Transgender">Transgender</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Date of Birth (Select Year, Month, Date) *</label>
+      <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;">
+        <select id="dobYear" onchange="calcAge()" required></select>
+        <select id="dobMonth" onchange="calcAge()" required></select>
+        <select id="dobDay" onchange="calcAge()" required></select>
+      </div>
+      <div id="ageDisplay" class="age-pill hide">Age: --</div>
+
+      <div class="grid2">
+        <div>
+          <label>Role *</label>
+          <select id="pRole" required>
+            <option value="Batsman">Batsman</option>
+            <option value="Bowler">Bowler</option>
+            <option value="All-Rounder">All-Rounder</option>
+            <option value="Wicket-Keeper">Wicket-Keeper</option>
+          </select>
+        </div>
+        <div>
+          <label>Set / Category</label>
+          <input id="pSet" value="Set 1" placeholder="e.g. Set 1, Marquee">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Base Price / Points</label>
+          <input id="pBase" type="number" value="500" min="0">
+        </div>
+        <div>
+          <label>Address</label>
+          <input id="pAddr" placeholder="Village / City">
+        </div>
+      </div>
+
+      <label>Create Password *</label>
+      <input id="pPass" type="password" required placeholder="Create final password">
+      <div class="red-warn">Remember your password, it is the final password and can't be undone.</div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="submit" class="btn ok" style="flex:1;">Register Player</button>
+        <button type="button" class="btn gray" onclick="resetRegForm()">Reset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PLAYER LOGIN MODAL -->
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <h3><span>Player Login</span><button class="btn gray sm" onclick="closeModal('loginModal')">✕</button></h3>
+    <label>Mobile Number or Exact Name</label>
+    <input id="lgUser" placeholder="Mobile or Name">
+    <label>Password</label>
+    <input id="lgPass" type="password" placeholder="Enter password">
+    <div id="lgErr" class="red-warn hide">Incorrect password — contact Admin.</div>
+    <button class="btn ok" style="width:100%;margin-top:10px;" onclick="playerLogin()">Login</button>
+  </div>
+</div>
+
+<!-- TEAMS MODAL (ADMIN) -->
+<div class="modal-bg" id="teamsModal">
+  <div class="modal">
+    <h3><span>Manage Teams</span><button class="btn gray sm" onclick="closeModal('teamsModal')">✕</button></h3>
+    <label>Team Name</label>
+    <input id="tName" placeholder="e.g. Priyam Super Kings">
+    <label>Team Owners (comma separated, add as many as you want)</label>
+    <input id="tOwners" placeholder="e.g. Rahul, Suman, Dipu">
+    <div class="grid2">
+      <div>
+        <label>Total Purse / Points</label>
+        <input id="tPurse" type="number" value="10000" min="0">
+      </div>
+      <div>
+        <label>Team Logo (Optional)</label>
+        <input type="file" accept="image/*" onchange="processPassportPhoto(this, 'tLogoPrev', 'tLogoData')">
+      </div>
+    </div>
+    <img id="tLogoPrev" style="width:40px;height:40px;border-radius:8px;margin-top:6px;display:none;border:1px solid var(--bdr);" alt="Logo">
+    <input type="hidden" id="tLogoData">
+    <button class="btn ok" style="width:100%;margin-top:8px;" onclick="addTeam()">+ Add Team</button>
+    <hr style="border:none;border-top:1px solid var(--bdr);margin:12px 0;">
+    <div id="teamsAdminList"></div>
+  </div>
+</div>
+
+<!-- PLAYERS LIST MODAL (ADMIN) -->
+<div class="modal-bg" id="playersModal">
+  <div class="modal">
+    <h3><span>All Players</span><button class="btn gray sm" onclick="closeModal('playersModal')">✕</button></h3>
+    <input id="plSearch" placeholder="Search player name..." oninput="renderPlayersList()" style="margin-bottom:8px;">
+    <div id="playersAdminList"></div>
+  </div>
+</div>
+
+<!-- FILTER / SPIN / SEARCH MODAL -->
+<div class="modal-bg" id="filterModal">
+  <div class="modal">
+    <h3><span>Select Next Player</span><button class="btn gray sm" onclick="closeModal('filterModal')">✕</button></h3>
+    <label>Filter by Set</label>
+    <select id="fltSet" onchange="renderFilterList()"></select>
+    <label>Search by Name</label>
+    <input id="fltSearch" placeholder="Type player name..." oninput="renderFilterList()">
+    <div style="display:flex;gap:6px;margin:8px 0;">
+      <button class="btn acc sm" style="flex:1;" onclick="nextRandomPlayer();closeModal('filterModal');">🎲 Spin Random</button>
+      <button class="btn warn sm" style="flex:1;" onclick="reauctionUnsold()">♻️ Re-Auction Unsold</button>
+    </div>
+    <div id="filterList"></div>
+  </div>
+</div>
+
+<!-- TIMER MODAL -->
+<div class="modal-bg" id="timerModal">
+  <div class="modal">
+    <h3><span>Auction Countdown Timer</span><button class="btn gray sm" onclick="closeModal('timerModal')">✕</button></h3>
+    <label>Banner Heading</label>
+    <select id="tmType">
+      <option value="AUCTION WILL START IN">AUCTION WILL START IN</option>
+      <option value="AUCTION WILL RESUME IN">AUCTION WILL RESUME IN</option>
+    </select>
+    <label>Reason (Optional, e.g. Tea Break)</label>
+    <input id="tmReason" placeholder="e.g. Auction Starting Soon">
+    <label>Minutes</label>
+    <input id="tmMins" type="number" min="1" value="10">
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn ok" style="flex:1;" onclick="startTimer()">Start Timer</button>
+      <button class="btn gray" onclick="stopTimer()">Stop</button>
+    </div>
+  </div>
+</div>
+
+<!-- THEME MODAL -->
+<div class="modal-bg" id="themeModal">
+  <div class="modal">
+    <h3><span>Choose Theme</span><button class="btn gray sm" onclick="closeModal('themeModal')">✕</button></h3>
+    <div class="grid2">
+      <button class="btn" style="background:#0f4c75" onclick="setTheme('default')">Ocean Blue</button>
+      <button class="btn" style="background:#9a3412" onclick="setTheme('sunset')">Sunset Orange</button>
+      <button class="btn" style="background:#4c1d95" onclick="setTheme('royal')">Royal Purple</button>
+      <button class="btn" style="background:#14532d" onclick="setTheme('pitch')">Pitch Green</button>
+      <button class="btn" style="background:#0f172a" onclick="setTheme('dark')">Dark Mode</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'ck_auction_db_v1';
+const USER_KEY = 'ck_auction_user';
+const ADMIN_KEY = 'ck_auction_is_admin';
+const THEME_KEY = 'ck_auction_theme';
+const TIMER_KEY = 'ck_auction_timer';
+
+let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || {
+  players: [], teams: [], currentPlayerId: null, currentBid: 0,
+  leadingTeamId: null, customStep: 100, running: false, undoStack: []
+};
+let isAdmin = localStorage.getItem(ADMIN_KEY) === '1';
+let curUser = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+
+function saveDB() {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  renderAll();
+}
+function pushUndo() {
+  const snap = JSON.parse(JSON.stringify({ ...db, undoStack: [] }));
+  db.undoStack.push(snap);
+  if (db.undoStack.length > 25) db.undoStack.shift();
+}
+window.undoAction = function () {
+  if (!db.undoStack.length) return alert('Nothing to undo!');
+  const prev = db.undoStack.pop();
+  prev.undoStack = db.undoStack;
+  db = prev;
+  saveDB();
+};
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function openRegModal() { initDOB(); resetRegForm(); openModal('regModal'); }
+
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t === 'default' ? '' : t);
+  localStorage.setItem(THEME_KEY, t);
+  closeModal('themeModal');
+}
+(function(){ const t = localStorage.getItem(THEME_KEY); if (t && t !== 'default') document.documentElement.setAttribute('data-theme', t); })();
+
+// Live Clock & Timer
+function tickClock() {
+  const d = new Date();
+  document.getElementById('liveClock').textContent = '🕒 ' + d.toLocaleString('en-IN', { weekday:'short', day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  const raw = localStorage.getItem(TIMER_KEY);
+  const b = document.getElementById('delayBanner');
+  if (!raw) { b.style.display = 'none'; return; }
+  const tm = JSON.parse(raw);
+  const diff = tm.endAt - Date.now();
+  b.style.display = 'block';
+  document.getElementById('dRsn').textContent = (tm.reason || 'AUCTION UPDATE').toUpperCase();
+  document.getElementById('dSub').textContent = tm.type || 'AUCTION WILL RESUME IN';
+  if (diff <= 0) { document.getElementById('dTm').textContent = 'STARTING NOW'; return; }
+  const s = Math.floor(diff / 1000);
+  const m = Math.floor(s / 60);
+  const rs = s % 60;
+  document.getElementById('dTm').textContent = `${String(m).padStart(2,'0')}:${String(rs).padStart(2,'0')}`;
+}
+setInterval(tickClock, 1000); tickClock();
+
+function startTimer() {
+  const mins = parseFloat(document.getElementById('tmMins').value || '0');
+  if (!mins || mins <= 0) return alert('Enter valid minutes');
+  localStorage.setItem(TIMER_KEY, JSON.stringify({
+    type: document.getElementById('tmType').value,
+    reason: document.getElementById('tmReason').value.trim(),
+    endAt: Date.now() + Math.round(mins * 60000)
+  }));
+  closeModal('timerModal'); tickClock();
+}
+function stopTimer() { localStorage.removeItem(TIMER_KEY); closeModal('timerModal'); tickClock(); }
+
+// DOB & Age
+function initDOB() {
+  const y = document.getElementById('dobYear'), m = document.getElementById('dobMonth'), d = document.getElementById('dobDay');
+  if (y.options.length) return;
+  const curY = new Date().getFullYear();
+  for (let i = curY - 5; i >= curY - 75; i--) y.add(new Option(i, i));
+  ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].forEach((mn, idx) => m.add(new Option(mn, idx)));
+  for (let i = 1; i <= 31; i++) d.add(new Option(i, i));
+  y.value = curY - 22; calcAge();
+}
+function calcAge() {
+  const y = +document.getElementById('dobYear').value;
+  const m = +document.getElementById('dobMonth').value;
+  const d = +document.getElementById('dobDay').value;
+  const now = new Date();
+  let yrs = now.getFullYear() - y;
+  let mos = now.getMonth() - m;
+  if (now.getDate() < d) mos--;
+  if (mos < 0) { yrs--; mos += 12; }
+  const el = document.getElementById('ageDisplay');
+  el.textContent = `Age: ${yrs} Year, ${mos} Month`;
+  el.classList.remove('hide');
+  return `${yrs}Y ${mos}M`;
+}
+
+// Auto Passport Photo (head-to-neck crop, white bg, compressed)
+function processPassportPhoto(input, previewId, hiddenId) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const cw = 200, ch = 240;
+      const c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, cw, ch);
+      // Focus upper-center (head to neck)
+      const ratio = Math.max(cw / img.width, ch / img.height);
+      const sw = cw / ratio, sh = ch / ratio;
+      const sx = (img.width - sw) / 2;
+      const sy = Math.max(0, (img.height - sh) * 0.15);
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+      const dataUrl = c.toDataURL('image/jpeg', 0.68);
+      const prev = document.getElementById(previewId);
+      prev.src = dataUrl; prev.style.display = 'block';
+      document.getElementById(hiddenId).value = dataUrl;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetRegForm() {
+  document.getElementById('regForm').reset();
+  document.getElementById('pPhotoData').value = '';
+  document.getElementById('regPreview').src = '';
+  document.getElementById('dupWarn').classList.add('hide');
+  calcAge();
+}
+
+function submitPlayer(e) {
+  e.preventDefault();
+  const name = document.getElementById('pName').value.trim();
+  const dup = db.players.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if (dup) { document.getElementById('dupWarn').classList.remove('hide'); return; }
+  document.getElementById('dupWarn').classList.add('hide');
+
+  pushUndo();
+  const p = {
+    id: 'P' + Date.now(),
+    name,
+    photo: document.getElementById('pPhotoData').value || '',
+    mobile: document.getElementById('pMobile').value.trim(),
+    gender: document.getElementById('pGender').value,
+    dob: `${document.getElementById('dobYear').value}-${Number(document.getElementById('dobMonth').value)+1}-${document.getElementById('dobDay').value}`,
+    age: calcAge(),
+    role: document.getElementById('pRole').value,
+    set: document.getElementById('pSet').value.trim() || 'Set 1',
+    base: Number(document.getElementById('pBase').value || 0),
+    addr: document.getElementById('pAddr').value.trim(),
+    password: document.getElementById('pPass').value,
+    status: 'pending',
+    soldPrice: 0,
+    teamId: null
+  };
+  db.players.push(p);
+  saveDB();
+
+  // Auto-login player if not admin
+  if (!isAdmin) {
+    curUser = { id: p.id, name: p.name };
+    localStorage.setItem(USER_KEY, JSON.stringify(curUser));
+  }
+  alert('Registered successfully!');
+  closeModal('regModal');
+  renderAll();
+}
+
+function playerLogin() {
+  const u = document.getElementById('lgUser').value.trim().toLowerCase();
+  const pw = document.getElementById('lgPass').value;
+  const p = db.players.find(x => x.mobile === u || x.name.toLowerCase() === u);
+  if (!p || p.password !== pw) {
+    document.getElementById('lgErr').classList.remove('hide');
+    return;
+  }
+  document.getElementById('lgErr').classList.add('hide');
+  curUser = { id: p.id, name: p.name };
+  localStorage.setItem(USER_KEY, JSON.stringify(curUser));
+  closeModal('loginModal');
+  renderAll();
+}
+
+function logoutUser() {
+  curUser = null;
+  localStorage.removeItem(USER_KEY);
+  renderAll();
+}
+
+function toggleAdmin() {
+  isAdmin = !isAdmin;
+  localStorage.setItem(ADMIN_KEY, isAdmin ? '1' : '0');
+  renderAll();
+}
+
+// Teams
+function addTeam() {
+  const name = document.getElementById('tName').value.trim();
+  if (!name) return alert('Enter team name');
+  pushUndo();
+  db.teams.push({
+    id: 'T' + Date.now(),
+    name,
+    owners: document.getElementById('tOwners').value.trim(),
+    purse: Number(document.getElementById('tPurse').value || 10000),
+    spent: 0,
+    logo: document.getElementById('tLogoData').value || '',
+    captainId: null
+  });
+  document.getElementById('tName').value = '';
+  document.getElementById('tOwners').value = '';
+  document.getElementById('tLogoData').value = '';
+  document.getElementById('tLogoPrev').style.display = 'none';
+  saveDB();
+}
+function deleteTeam(id) {
+  if (!confirm('Delete this team?')) return;
+  pushUndo();
+  db.teams = db.teams.filter(t => t.id !== id);
+  db.players.forEach(p => { if (p.teamId === id) { p.teamId = null; p.status = 'pending'; p.soldPrice = 0; } });
+  saveDB();
+}
+function setCaptain(teamId, playerId) {
+  const t = db.teams.find(x => x.id === teamId);
+  if (t) { t.captainId = playerId; saveDB(); }
+}
+
+// Auction Logic
+function toggleAuctionRun() {
+  db.running = !db.running;
+  saveDB();
+}
+function putOnStage(playerId) {
+  const p = db.players.find(x => x.id === playerId);
+  if (!p) return;
+  db.currentPlayerId = p.id;
+  db.currentBid = p.base || 0;
+  db.leadingTeamId = null;
+  saveDB();
+  closeModal('filterModal');
+}
+function nextRandomPlayer() {
+  const pool = db.players.filter(p => p.status === 'pending');
+  if (!pool.length) return alert('No pending players left!');
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  putOnStage(pick.id);
+}
+function reauctionUnsold() {
+  pushUndo();
+  db.players.forEach(p => { if (p.status === 'unsold') p.status = 'pending'; });
+  saveDB();
+  renderFilterList();
+}
+function bidPlus25() {
+  const p = db.players.find(x => x.id === db.currentPlayerId);
+  if (!p) return;
+  pushUndo();
+  const inc = Math.max(1, Math.round((p.base || 100) * 0.25));
+  db.currentBid += inc;
+  saveDB();
+}
+function bidCustomStep() {
+  const v = prompt('Enter bid increment amount:', db.customStep || 100);
+  const num = Number(v);
+  if (num > 0) {
+    pushUndo();
+    db.customStep = num;
+    db.currentBid += num;
+    saveDB();
+  }
+}
+function setManualBid() {
+  const num = Number(document.getElementById('manualBidInput').value);
+  if (num > 0) {
+    pushUndo();
+    db.currentBid = num;
+    document.getElementById('manualBidInput').value = '';
+    saveDB();
+  }
+}
+function selectTeamForBid(teamId) {
+  if (!isAdmin || !db.currentPlayerId) return;
+  const t = db.teams.find(x => x.id === teamId);
+  if (!t) return;
+  const rem = t.purse - t.spent;
+  if (db.currentBid > rem) return alert(`${t.name} has only ${rem} remaining!`);
+  pushUndo();
+  db.leadingTeamId = teamId;
+  saveDB();
+}
+function markSold() {
+  const p = db.players.find(x => x.id === db.currentPlayerId);
+  const t = db.teams.find(x => x.id === db.leadingTeamId);
+  if (!p || !t) return alert('Select a player and a team first!');
+  pushUndo();
+  p.status = 'sold'; p.soldPrice = db.currentBid; p.teamId = t.id;
+  t.spent += db.currentBid;
+  db.currentPlayerId = null; db.leadingTeamId = null; db.currentBid = 0;
+  saveDB();
+}
+function markUnsold() {
+  const p = db.players.find(x => x.id === db.currentPlayerId);
+  if (!p) return;
+  pushUndo();
+  p.status = 'unsold';
+  db.currentPlayerId = null; db.leadingTeamId = null; db.currentBid = 0;
+  saveDB();
+}
+function resetPlayerPass(id) {
+  const np = prompt('Enter new password for this player:');
+  if (!np) return;
+  const p = db.players.find(x => x.id === id);
+  if (p) { p.password = np; saveDB(); alert('Password updated!'); }
+}
+function deletePlayer(id) {
+  if (!confirm('Delete this player?')) return;
+  pushUndo();
+  db.players = db.players.filter(p => p.id !== id);
+  if (db.currentPlayerId === id) db.currentPlayerId = null;
+  saveDB();
+}
+function resetAuctionPrompt() {
+  if (!confirm('Reset ALL auction data (players, teams, bids)?')) return;
+  db = { players: [], teams: [], currentPlayerId: null, currentBid: 0, leadingTeamId: null, customStep: 100, running: false, undoStack: [] };
+  saveDB();
+}
+
+// Renderers
+function renderAll() {
+  document.getElementById('adminStageControls').classList.toggle('hide', !isAdmin);
+  document.getElementById('btnAdminToggle').textContent = isAdmin ? 'Exit Admin' : 'Admin';
+  document.getElementById('userStatus').textContent = isAdmin ? '👑 Admin Mode' : (curUser ? `Logged in: ${curUser.name}` : 'Viewer / Player Mode');
+  document.getElementById('btnLogout').classList.toggle('hide', !curUser);
+  document.getElementById('btnPlayerLogin').classList.toggle('hide', !!curUser);
+  document.getElementById('btnStartPause').textContent = db.running ? '⏸ Pause Auction' : '▶ Start Auction';
+
+  const sold = db.players.filter(p => p.status === 'sold').length;
+  const unsold = db.players.filter(p => p.status === 'unsold').length;
+  document.getElementById('statsLine').textContent = `${db.players.length} Players • ${sold} Sold • ${unsold} Unsold`;
+
+  // Stage
+  const p = db.players.find(x => x.id === db.currentPlayerId);
+  const ph = document.getElementById('stPhoto');
+  if (p) {
+    document.getElementById('stName').textContent = p.name;
+    document.getElementById('stMeta').textContent = `${p.role} • ${p.set} • ${p.age} • Base: ${p.base}`;
+    if (p.photo) { ph.src = p.photo; ph.style.display = 'block'; } else { ph.style.display = 'none'; }
+    document.getElementById('stBid').textContent = `₹ ${db.currentBid}`;
+    const lt = db.teams.find(x => x.id === db.leadingTeamId);
+    document.getElementById('stLead').textContent = lt ? `Leading: ${lt.name}` : 'Tap a team below to assign bid';
+  } else {
+    document.getElementById('stName').textContent = 'No Player on Stage';
+    document.getElementById('stMeta').textContent = 'Admin: Use Filter / Spin to bring a player';
+    ph.style.display = 'none';
+    document.getElementById('stBid').textContent = '₹ 0';
+    document.getElementById('stLead').textContent = 'No bid yet';
+  }
+
+  // Teams Grid
+  const tg = document.getElementById('teamsGrid');
+  tg.innerHTML = db.teams.map(t => {
+    const tPlayers = db.players.filter(x => x.teamId === t.id);
+    const rem = t.purse - t.spent;
+    const cap = tPlayers.find(x => x.id === t.captainId);
+    return `
+      <div class="team-card ${db.leadingTeamId === t.id ? 'active' : ''}" onclick="selectTeamForBid('${t.id}')">
+        <div class="t-head">
+          ${t.logo ? `<img class="t-logo" src="${t.logo}">` : `<div class="t-logo" style="display:flex;align-items:center;justify-content:center;font-weight:900;">${t.name[0]}</div>`}
+          <div>
+            <div class="t-name">${t.name}</div>
+            <div class="t-sub">${t.owners || 'No owner'}</div>
+          </div>
+        </div>
+        <div style="margin-top:6px;font-size:0.76rem;font-weight:800;">Rem: ₹${rem} <span style="color:var(--muted);font-weight:600;">/ ${t.purse}</span></div>
+        <div class="t-sub">${tPlayers.length} Players ${cap ? `• C: ${cap.name}` : ''}</div>
+      </div>`;
+  }).join('') || '<div style="font-size:0.8rem;color:var(--muted);">No teams added yet.</div>';
+
+  renderPlayersList();
+  renderTeamsAdminList();
+  renderFilterSets();
+  function renderTeamsAdminList() {
+  const box = document.getElementById('teamsAdminList');
+  box.innerHTML = db.teams.map(t => {
+    const tp = db.players.filter(x => x.teamId === t.id);
+    return `<div class="list-item" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>${t.name} (${tp.length} players)</strong>
+        <button class="btn red sm" onclick="deleteTeam('${t.id}')">Delete</button>
+      </div>
+      ${tp.length ? `<select onchange="setCaptain('${t.id}', this.value)" style="margin-top:4px;">
+        <option value="">Select Captain</option>
+        ${tp.map(p => `<option value="${p.id}" ${t.captainId===p.id?'selected':''}>${p.name} (${p.role})</option>`).join('')}
+      </select>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderPlayersList() {
+  const q = (document.getElementById('plSearch').value || '').toLowerCase();
+  const list = db.players.filter(p => p.name.toLowerCase().includes(q));
+  document.getElementById('playersAdminList').innerHTML = list.map(p => `
+    <div class="list-item">
+      ${p.photo ? `<img src="${p.photo}">` : ''}
+      <div style="flex:1;">
+        <strong>${p.name}</strong> <span class="badge ${p.status}">${p.status}</span>
+        <div style="font-size:0.72rem;color:var(--muted);">${p.role} • ${p.set} • ${p.age} • ${p.mobile}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <button class="btn acc sm" onclick="putOnStage('${p.id}');closeModal('playersModal')">Stage</button>
+        <button class="btn warn sm" onclick="resetPlayerPass('${p.id}')">Pass</button>
+        <button class="btn red sm" onclick="deletePlayer('${p.id}')">Del</button>
+      </div>
+    </div>`).join('') || '<div style="font-size:0.8rem;color:var(--muted);">No players found.</div>';
+}
+
+function renderFilterSets() {
+  const sel = document.getElementById('fltSet');
+  const sets = [...new Set(db.players.map(p => p.set))];
+  sel.innerHTML = `<option value="">All Sets</option>` + sets.map(s => `<option value="${s}">${s}</option>`).join('');
+  renderFilterList();
+}
+function renderFilterList() {
+  const s = document.getElementById('fltSet').value;
+  const q = (document.getElementById('fltSearch').value || '').toLowerCase();
+  const list = db.players.filter(p => (!s || p.set === s) && p.name.toLowerCase().includes(q));
+  document.getElementById('filterList').innerHTML = list.map(p => `
+    <div class="list-item">
+      <div style="flex:1;"><strong>${p.name}</strong> <span class="badge ${p.status}">${p.status}</span><div style="font-size:0.72rem;color:var(--muted);">${p.role} • ${p.set} • Base: ${p.base}</div></div>
+      <button class="btn ok sm" onclick="putOnStage('${p.id}')">Bring to Stage</button>
+    </div>`).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>                                               }
+  
